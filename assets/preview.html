@@ -1,0 +1,58 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{{title}} · 光标试用</title>
+<style>
+*{box-sizing:border-box}body{--bg:#eff3fc;--card:#fff;--ink:#213555;--mid:#52688b;--sel:#365fa7;--light:#e7edff;background:var(--bg);color:var(--ink);font:16px/1.45 "Microsoft YaHei",sans-serif;margin:auto;padding:23px 3vw;width:min(1170px,100%)}body.dark{--bg:#161e32;--card:#252e45;--ink:#fbf8fb;--mid:#bdcbea;--sel:#a9ceff;--light:#394664;color-scheme:dark}
+header,nav,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+h1{margin:2px 0;font-size:clamp(22px,3.5vw,35px)}small{font:700 12px Arial;color:var(--mid);letter-spacing:2px}
+button,input{font:inherit;color:inherit;background:var(--card);border:2px solid transparent;border-radius:11px;padding:7px 11px}button{cursor:pointer;font-weight:600}button:hover{border-color:var(--mid)}button[aria-pressed=true]{color:var(--sel);background:var(--light);border-color:var(--sel)}header button{font-size:14px}nav{gap:6px;margin:14px 0}nav button{flex:1;font-size:15px;white-space:nowrap}
+main{display:grid;gap:9px;grid-template-columns:repeat(5,minmax(0,1fr))}main button{position:relative;padding:8px 0;border-radius:15px;font-size:15px}main img{display:block;width:clamp(62px,10.5vh,115px);max-width:86%;margin:2px auto 6px}main span{position:absolute;top:5px;right:8px;color:var(--mid);font-size:11px}
+section{border-radius:15px;background:var(--card);padding:17px 23px;margin-top:12px}section .row{margin-top:14px}section *{cursor:inherit}section button{background:#385da1;color:white}#zone input{background:var(--bg);font-size:15px;flex:1;min-width:100px;padding:9px 14px}#dot{padding:0;width:15px;height:15px;min-width:15px;border-radius:100%;background:#f1755e;box-shadow:0 0 0 6px #ffb29566;margin:0 17px}#hint{color:var(--mid);font-size:14px}footer{font-size:13px;color:var(--mid);margin:9px 0}#auto{font-size:14px}#size{display:flex;gap:4px}#size button{padding:6px 10px}
+@media(max-width:800px){nav{display:grid;grid-template-columns:repeat(3,1fr)}nav button{padding:6px 1px;font-size:13px}main button{font-size:13px}main span{position:static;font-size:10px;display:none}main img{width:65px}body{padding:14px 2vw}main{gap:5px}}@media(max-width:550px){main{grid-template-columns:repeat(3,1fr)}#zone input{flex-basis:100%}#zone{padding:14px}}
+</style>
+<header><div><small>WINDOWS  /  CURSOR STUDIO</small><h1>{{title}}</h1></div><div class="row"><div id="size"></div><button id="theme">切换深色底</button></div></header>
+<nav></nav><main></main>
+<section id="zone"><header><strong id="title">试用区</strong><span id="hint" aria-live="polite">选一格，再移动到这里试用。试着点中红点。</span></header>
+<div class="row"><button id="dot" aria-label="测试点击位置"></button><input value="拖动鼠标，选中这段文字试试。" aria-label="模拟信件"><button id="send">寄出这封信 ↗</button></div></section>
+<footer><span>仅本页模拟，不会发信或改系统。按 Esc 恢复自动切换。</span><button id="auto" aria-pressed="true">自动切换</button></footer>
+<script>
+const schemes=/*payload*/;
+const q=s=>document.querySelector(s),mk=()=>document.createElement('button'),zone=q('#zone');
+let scheme=0,sz=1,locked=null,hover=0,busy=false,prepared=[],last='',epoch=performance.now();
+const phase=()=>locked??(busy?3:hover);
+const press=(bs,j)=>bs.forEach((b,i)=>b.setAttribute('aria-pressed',i===j));
+const uri=f=>'data:image/png;base64,'+f;
+const styles=schemes.map((s,i)=>{let b=mk();b.textContent=s.name.slice(3);b.onclick=()=>{scheme=i;load()};q('nav').append(b);return b});
+const sizes=[32,48,64,96],sizeBtns=sizes.map((n,i)=>{let b=mk();b.textContent=n+' px';b.onclick=()=>{sz=i;load()};q('#size').append(b);return b});
+const cards=schemes[0].data.map((d,i)=>{let b=mk();b.innerHTML='<img alt="">'+d.label+(d.rate?'<span>动态</span>':'');b.onclick=()=>{locked=i;choose();q('#hint').textContent='把鼠标移到试用区，试着点中红点。'};q('main').append(b);return b});
+function load(){
+ press(styles,scheme);press(sizeBtns,sz);
+ prepared=schemes[scheme].data.map((d,i)=>{
+  const img=cards[i].querySelector('img');img.src=uri(d.poster);
+  const frames=d.frames.map(s=>{let frame=new Image();frame.src=uri(s);return frame});
+  return {d,img,frames,prev:-1,cache:[]}
+ });epoch=performance.now();last='';choose()
+}
+function choose(){press(cards,locked);q('#auto').setAttribute('aria-pressed',locked===null);render()}
+function render(){
+ const t=performance.now()-epoch,n=sizes[sz],active=phase();
+ prepared.forEach(({d,img,frames,cache},i)=>{
+  const j=d.rate?Math.floor(t*60/(1000*d.rate))%frames.length:0;
+  const frame=frames[j];if(!frame.complete||!frame.naturalWidth)return;
+  if(d.rate&&prepared[i].prev!==j){prepared[i].prev=j;img.src=frame.src}
+  if(i!==active||last===i+'-'+j)return;
+  if(!cache[j]){
+   const canvas=document.createElement('canvas');canvas.width=n;canvas.height=n;
+   const ctx=canvas.getContext('2d');ctx.imageSmoothingQuality='high';ctx.drawImage(frame,0,0,n,n);
+   cache[j]='url("'+canvas.toDataURL()+'") '+d.hots[sz].join(' ')+', auto';
+  }
+  last=i+'-'+j;zone.style.cursor=cache[j];q('#title').textContent='试用区　'+d.label+' · '+n+' px';
+ });
+}
+zone.onpointerover=e=>{hover=e.target.tagName==='INPUT'?5:e.target.id==='send'?14:0;render()};
+zone.onpointerleave=()=>{hover=0;render()};
+q('#theme').onclick=e=>{e.target.textContent=document.body.classList.toggle('dark')?'切换浅色底':'切换深色底'};
+q('#auto').onclick=()=>{locked=null;choose();q('#hint').textContent='移过文字和寄信按钮，观察光标变化。'};
+q('#dot').onclick=()=>{q('#hint').textContent='点中了！可以换个尺寸再试。'};
+q('#send').onclick=()=>{if(busy)return;busy=true;locked=null;choose();q('#hint').textContent='正在模拟投递…';setTimeout(()=>{busy=false;render();q('#hint').textContent='投递演示完成，没有发出真实信件。'},2400)};
+window.onkeydown=e=>{if(e.key==='Escape')q('#auto').click()};
+load();setInterval(render,33);
+</script></html>

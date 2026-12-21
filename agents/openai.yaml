@@ -1,0 +1,4 @@
+interface:
+  display_name: "yt · 角色光标工坊"
+  short_description: "用角色参考图和六种画风制作全套 Windows 光标、试用页和安装还原包"
+  default_prompt: "用 $yt-cursor-skin 根据角色、皮肤和参考图，按选定画风生成可试用、可安装还原的完整 Windows 光标套装。"
