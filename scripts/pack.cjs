@@ -48,7 +48,7 @@ function compile(cache) {
 function page(sets, folder, job) {
   const f = path.join(folder, '光标试用.html');
   const template = fs.readFileSync(path.join(assets, 'preview.html'), 'utf8');
-  const data = JSON.stringify(sets).replaceAll('<', '\\u003c');
+  const data = JSON.stringify(sets.map(({name,data,theme})=>({name,data,theme}))).replaceAll('<', '\\u003c');
   fs.writeFileSync(f, template.replaceAll('{{title}}', () => job.heading).replace('/*payload*/', () => data));
   checkPage(f);
 }

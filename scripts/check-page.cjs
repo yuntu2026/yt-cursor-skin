@@ -5,7 +5,7 @@ const test = file => {
   const src = fs.readFileSync(file, 'utf8').split('<script>')[1].split('</script>')[0];
   const e = {},
     box = () => ({
-      style: {},
+      style: {setProperty(){}},
       children: [],
       classList: {
         toggle: () => true

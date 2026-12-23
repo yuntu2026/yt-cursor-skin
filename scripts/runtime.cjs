@@ -1,12 +1,10 @@
 const fs = require('node:fs'),
-  path = require('node:path'),
-  os = require('node:os');
+  path = require('node:path');
 const assets = path.join(__dirname, '../assets');
 const styles = require('../assets/styles.json');
 
 function dependency(name) {
-  const dirs = [__dirname, path.dirname(process.execPath), path.join(os.homedir(),
-    '.cache/codex-runtimes/codex-primary-runtime/dependencies/node')];
+  const dirs = [__dirname, path.dirname(process.execPath)];
   try {
     return require(require.resolve(name, {
       paths: dirs
@@ -21,6 +19,6 @@ module.exports = {
   assets,
   styles,
   names: styles.names,
-  sharp: dependency('sharp'),
-  JSZip: dependency('jszip')
+  get sharp(){return dependency('sharp')},
+  get JSZip(){return dependency('jszip')}
 };

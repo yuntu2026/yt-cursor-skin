@@ -1,0 +1,935 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; frame-src blob:">
+<title>角色光标工坊 · 离线制作</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f7f4ee;color:#322321;font:16px/1.6 "Microsoft YaHei",sans-serif}
+main{max-width:1000px;margin:auto;padding:44px 26px}h1{margin:4px 0;font-size:clamp(30px,5vw,50px);letter-spacing:-.03em}
+small{color:#a13b28;font:bold 14px Arial;letter-spacing:2px}p{color:#695c56;margin:5px 0 22px}section{background:#fffefa;padding:26px;border:1px solid #e5ded5;border-radius:20px}
+label{font-weight:600}input,select,button,a{font:inherit;border-radius:10px;padding:10px 14px;max-width:100%}input,select{color:#362f2b;background:white;border:1px solid #d7d1ca;width:100%;margin-top:6px}
+.meta,.art,.row,nav{display:flex;flex-wrap:wrap;gap:14px;align-items:center}.meta label{flex:1 1 210px}.art{margin:22px 0}.art label{flex:1 1 154px;text-align:center;background:#f4eee4;padding:13px;border-radius:13px;cursor:pointer;position:relative}
+.art input{position:absolute;opacity:0;inset:0;cursor:pointer;margin:0;height:100%}.art label:focus-within{outline:3px solid #bf502c}.art img{height:108px;width:100%;display:block;object-fit:contain;margin:8px 0}.art span{color:#8d422c;font-size:14px}
+.art img:not([src]){display:none}.art label:has(img:not([src])):before{content:"＋";display:grid;place-items:center;height:108px;margin:8px auto;font-size:42px;color:#b76848;font-weight:400}
+button,a{border:none;color:white;background:#ad3822;cursor:pointer;text-decoration:none;font-weight:700}button:disabled{opacity:.5}.row label{font-weight:400}.row input{width:auto}.row{justify-content:space-between}#status{margin:14px 0;overflow-wrap:anywhere;color:#882d18}nav{margin:14px 0}nav a:nth-child(n+2){background:#42322d}#view{width:100%;border-radius:15px}details{margin-top:14px}summary{cursor:pointer}#mark{width:100%}h2{font-size:20px}#extra{margin:10px 0}
+</style><main><small>YT / CURSOR STUDIO</small><h1>角色光标工坊</h1>
+<p>选好 4 张图，制作 15 枚 Windows 光标。全程在浏览器里完成，图片不会上传。</p>
+<section>
+<div class="meta"><label>角色<input id="character" maxlength="30" placeholder="角色名"></label><label>皮肤<input id="skin" maxlength="30" placeholder="默认造型"></label><label>画风<select id="style"></select></label></div>
+<div class="art" id="art"></div>
+<details><summary>补图和校准（可选）</summary>选择 A0 到 B5、F0 到 F5 的单格补图，或含热点的 job.json。后选同名文件可替换。<input type="file" id="extra" multiple accept="image/png,image/webp,image/jpeg,.json"><div id="fixes"></div></details>
+<p>第一张是普通箭头。其余三张各有两列三行，请用透明图、纯绿或纯品红底图。白底需要闭合深色描边。支持 PNG、JPG、WebP。</p>
+<div class="row"><input id="promo" type="checkbox" hidden><button id="go">制作光标套装</button></div>
+</section><div id="status" role="status"></div><nav id="downloads"></nav><div id="offer" hidden><p>还需要小红书宣传图吗？可直接用这套光标制作封面、全套图鉴和动效分解。</p><button id="makePromo">制作 3 张小红书宣传图</button></div>
+<img id="view" alt=""><details hidden id="check"><summary>检查点击位置 · 红点表示实际热点</summary><img id="mark" alt="热点校对"></details>
+<p>浏览器版可下载光标与试用页，在 Windows 鼠标属性里手动应用。由 Windows 本地助手构建时还可生成一键安装与还原程序。</p></main>
+<script id="task" type="application/json">null</script><script>
+'use strict';
+const names=["01-柔粉彩贴纸风","02-日系赛璐璐","03-奶油手绘风","04-粗线表情包风","05-像素风","06-极简团子风","07-水彩贴纸风","08-剪纸浮雕风","09-浮世绘动漫风","10-孔版复古漫画风","11-十字绣布贴风","12-黑光霓虹徽章风","13-油画软陶风","14-涂鸦潮玩风","15-铅笔淡彩绘本风","16-压花琉璃风"];
+const template="<!doctype html><html lang=\"zh-CN\"><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>{{title}} · 光标试用</title>\r\n<style>\r\n*{box-sizing:border-box}\r\nbody{background:var(--bg);color:var(--ink);font:16px/1.5 \"Noto Sans SC\",\"Microsoft YaHei\",sans-serif;margin:auto;padding:0 3vw 12px;width:min(1190px,100%)}\r\nbody.dark{color-scheme:dark}\r\nbody:before{content:\"\";display:block;height:5px;background:var(--sel);border-bottom:2px solid var(--trim)}\r\nheader,nav,footer,.row,.identity{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}\r\n.mast{padding:14px 0 10px}\r\n.identity{justify-content:flex-start;flex-wrap:nowrap;min-width:0;gap:18px}\r\n#hero{width:clamp(72px,11vh,114px);height:clamp(72px,11vh,114px);object-fit:contain}\r\nh1{margin:0;font:900 clamp(24px,3vw,38px)/1.3 \"Noto Serif SC\",\"Source Han Serif SC\",\"STZhongsong\",\"SimSun\",serif;overflow-wrap:anywhere}\r\nsmall{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mid);margin-top:6px}\r\n#seal{color:var(--sel);font:22px/1 \"Segoe UI Symbol\",sans-serif}\r\nbutton,input{font:inherit;color:inherit;background:var(--card);border:1px solid transparent;border-radius:9px;padding:7px 12px}\r\nbutton{cursor:pointer;font-weight:600}\r\nbutton:hover{border-color:var(--sel)}\r\nbutton:focus-visible,input:focus-visible{outline:3px solid var(--sel);outline-offset:2px}\r\nbutton[aria-pressed=true],#send{color:var(--paper);background:var(--sel)}\r\n.mast button{font-size:14px;min-height:38px}\r\nnav{gap:6px;margin:0 0 13px}\r\nnav:has(:only-child){display:none}\r\nnav button{flex:1 1 20%;font-size:14px;white-space:nowrap}\r\nmain{display:grid;gap:9px;grid-template-columns:repeat(5,minmax(0,1fr))}\r\nmain button{position:relative;padding:8px 0 10px;border:2px solid transparent;border-radius:14px;font-size:14px}\r\nmain button[aria-pressed=true]{background:var(--light);color:var(--sel);border-color:var(--sel)}\r\nmain button[aria-pressed=true]::before{content:var(--mark);position:absolute;top:6px;left:9px;font:19px/1.2 \"Segoe UI Symbol\",sans-serif}\r\nmain img{display:block;width:clamp(58px,10.5vh,116px);max-width:86%;margin:1px auto 5px}\r\nmain span{position:absolute;top:6px;right:9px;color:var(--mid);font-size:11px}\r\nsection{border-radius:14px;background:var(--card);padding:15px 22px;margin-top:14px}\r\nsection .row{margin-top:12px}\r\nsection *{cursor:inherit}\r\n#zone input{background:var(--bg);font-size:15px;flex:1;min-width:100px;padding:9px 14px}\r\n#dot{position:relative;padding:0;width:18px;height:18px;min-width:18px;border-radius:50%;background:#e83238;outline:1px solid var(--sel);outline-offset:4px;margin:0 14px}\r\n#dot:after{content:\"\";position:absolute;inset:-10px}\r\n#hint{color:var(--mid);font-size:14px}\r\nfooter{font-size:13px;color:var(--mid);margin:10px 0}\r\n#auto{font-size:14px}\r\n#size{display:flex;gap:4px}\r\n#size button{padding:6px 11px}\r\n@media(max-width:800px){\r\n nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}nav button{padding:6px 1px;font-size:13px}\r\n main button{font-size:13px}main span{display:none}main img{width:65px}\r\n body{padding:0 2.5vw 12px}main{gap:5px}\r\n .mast>.row{width:100%;gap:5px}.mast button,#size button{font-size:13px;padding:5px 7px;min-height:40px}\r\n}\r\n@media(max-width:550px){\r\n nav{grid-template-columns:repeat(2,minmax(0,1fr))}main{grid-template-columns:repeat(3,1fr)}#zone input{order:3;flex-basis:100%}#zone{padding:14px}\r\n .identity{gap:11px}#hero{width:62px;height:62px}\r\n small{font-size:12px;gap:5px}.mast{padding:10px 0}.mast button,#size button{padding:6px;font-size:12px}\r\n main button[aria-pressed=true]::before{top:2px;left:3px;font-size:13px}\r\n}\r\n</style>\r\n<header class=\"mast\"><div class=\"identity\"><img id=\"hero\" alt=\"\"><div><h1>{{title}}</h1><small><span id=\"seal\" aria-hidden=\"true\"></span><b id=\"style\"></b> · 15 款光标 · 4 款动态</small></div></div><div class=\"row\"><div id=\"size\"></div><button id=\"theme\">切换深色底</button></div></header>\r\n<nav></nav><main></main>\r\n<section id=\"zone\"><header><strong id=\"title\">试用区</strong><span id=\"hint\" aria-live=\"polite\">选一格，再移动到这里试用。试着点中红点。</span></header>\r\n<div class=\"row\"><button id=\"dot\" aria-label=\"测试点击位置\"></button><input value=\"拖动鼠标，选中这段文字试试。\" aria-label=\"模拟信件\"><button id=\"send\">寄出这封信 ↗</button></div></section>\r\n<footer><span>仅本页模拟，不会发信或改系统。按 Esc 恢复自动切换。</span><button id=\"auto\" aria-pressed=\"true\">自动切换</button></footer>\r\n<script>\r\nconst schemes=/*payload*/;\r\nconst q=s=>document.querySelector(s),mk=()=>document.createElement('button'),zone=q('#zone');\r\nlet scheme=0,sz=1,locked=null,hover=0,busy=false,prepared=[],last='',epoch=performance.now();\r\nconst phase=()=>locked??(busy?3:hover);\r\nconst press=(bs,j)=>bs.forEach((b,i)=>b.setAttribute('aria-pressed',i===j));\r\nconst uri=f=>'data:image/png;base64,'+f;\r\nconst styles=schemes.map((s,i)=>{let b=mk();b.textContent=s.name.slice(3);b.onclick=()=>{scheme=i;load()};q('nav').append(b);return b});\r\nconst sizes=[32,48,64,96],sizeBtns=sizes.map((n,i)=>{let b=mk();b.textContent=n+' px';b.onclick=()=>{sz=i;load()};q('#size').append(b);return b});\r\nconst cards=schemes[0].data.map((d,i)=>{let b=mk();b.innerHTML='<img alt=\"\">'+d.label+(d.rate?'<span>动态</span>':'');b.onclick=()=>{locked=i;choose();q('#hint').textContent='把鼠标移到试用区，试着点中红点。'};q('main').append(b);return b});\r\nlet isDark=false;\r\nfunction applyTheme(){\r\n const s=schemes[scheme], t=s.theme||{}, style=document.body.style;\r\n const rgb=h=>h.slice(1).match(/../g).map(x=>parseInt(x,16));\r\n const mix=(a,b,w)=>'#'+rgb(a).map((x,i)=>Math.round(x+(rgb(b)[i]-x)*w).toString(16).padStart(2,'0')).join('');\r\n const color=(h,d)=>/^#[0-9a-f]{6}$/i.test(h)?h:d;\r\n const white='#ffffff',black='#100e13',accent=color(t.accent,'#884153'),ink=color(t.ink,mix(accent,black,.72));\r\n const a=mix(accent,black,.07), base=mix(ink,black,.45),paper=isDark?black:white;\r\n const bg=isDark?mix(base,black,.62):mix(white,a,.055),card=isDark?mix(bg,white,.065):white;\r\n const light=mix(card,a,isDark?.18:.11);\r\n const lum=h=>rgb(h).reduce((l,x,i)=>{x/=255;return l+[.2126,.7152,.0722][i]*(x<=.04045?x/12.92:((x+.055)/1.055)**2.4)},.05);\r\n const contrast=(a,b)=>Math.max(lum(a),lum(b))/Math.min(lum(a),lum(b));\r\n function visible(c,min){\r\n  for(let i=0;i<32&&[card,bg,light,paper].some(b=>contrast(c,b)<min);i++)c=mix(c,isDark?white:black,.08);\r\n  return c\r\n }\r\n const sel=visible(isDark?mix(accent,white,.48):a,4.65);\r\n const palette={bg,card,paper,sel,light,ink:visible(isDark?mix(accent,white,.93):ink,7),mid:visible(mix(ink,isDark?white:card,isDark?.67:.24),4.7),trim:color(t.gold,mix(accent,white,.32))};\r\n for(const [k,v] of Object.entries(palette))style.setProperty('--'+k,v);\r\n const mark=({flower:'✿',star:'✦',leaf:'❧',heart:'♥',crystal:'◆',wave:'≈',ring:'◎'})[t.motif]||'✦';\r\n style.setProperty('--mark',JSON.stringify(mark));\r\n q('#hero').src=uri(t.portrait||s.data[0].poster);q('#seal').textContent=mark;q('#style').textContent=s.name.slice(3);\r\n}\r\n\r\nfunction load(){\r\n applyTheme();\r\n press(styles,scheme);press(sizeBtns,sz);\r\n prepared=schemes[scheme].data.map((d,i)=>{\r\n  const img=cards[i].querySelector('img');img.src=uri(d.poster);\r\n  const frames=d.frames.map(s=>{let frame=new Image();frame.src=uri(s);return frame});\r\n  return {d,img,frames,prev:-1,cache:[]}\r\n });epoch=performance.now();last='';choose()\r\n}\r\nfunction choose(){press(cards,locked);q('#auto').setAttribute('aria-pressed',locked===null);render()}\r\nfunction render(){\r\n const t=performance.now()-epoch,n=sizes[sz],active=phase();\r\n prepared.forEach(({d,img,frames,cache},i)=>{\r\n  const j=d.rate?Math.floor(t*60/(1000*d.rate))%frames.length:0;\r\n  const frame=frames[j];if(!frame.complete||!frame.naturalWidth)return;\r\n  if(d.rate&&prepared[i].prev!==j){prepared[i].prev=j;img.src=frame.src}\r\n  if(i!==active||last===i+'-'+j)return;\r\n  if(!cache[j]){\r\n   const canvas=document.createElement('canvas');canvas.width=n;canvas.height=n;\r\n   const ctx=canvas.getContext('2d');ctx.imageSmoothingQuality='high';ctx.drawImage(frame,0,0,n,n);\r\n   cache[j]='url(\"'+canvas.toDataURL()+'\") '+d.hots[sz].join(' ')+', auto';\r\n  }\r\n  last=i+'-'+j;zone.style.cursor=cache[j];q('#title').textContent='试用区　'+d.label+' · '+n+' px';\r\n });\r\n}\r\nzone.onpointerover=e=>{hover=e.target.tagName==='INPUT'?5:e.target.id==='send'?14:0;render()};\r\nzone.onpointerleave=()=>{hover=0;render()};\r\nq('#theme').onclick=e=>{isDark=document.body.classList.toggle('dark');applyTheme();e.target.textContent=isDark?'切换浅色底':'切换深色底'};\r\nq('#auto').onclick=()=>{locked=null;choose();q('#hint').textContent='移过文字和寄信按钮，观察光标变化。'};\r\nq('#dot').onclick=()=>{q('#hint').textContent='点中了！可以换个尺寸再试。'};\r\nq('#send').onclick=()=>{if(busy)return;busy=true;locked=null;choose();q('#hint').textContent='正在模拟投递…';setTimeout(()=>{busy=false;render();q('#hint').textContent='投递演示完成，没有发出真实信件。'},2400)};\r\nwindow.onkeydown=e=>{if(e.key==='Escape')q('#auto').click()};\r\nload();setInterval(render,33);\r\n<\/script></html>\r\n";
+// Minimal browser adapter for the shared renderer. No dynamic code, network or native modules.
+const enc=new TextEncoder(),dec=new TextDecoder();
+class Bytes extends Uint8Array{
+ static from(x,fmt){
+  if(typeof x==='string'){
+   if(fmt==='base64'){let str=atob(x),a=new Bytes(str.length);for(let i=0;i<a.length;i++)a[i]=str.charCodeAt(i);return a}
+   return new Bytes(enc.encode(x))
+  }
+  return new Bytes(x)
+ }
+ static alloc(n){return new Bytes(n)}
+ static concat(parts){let out=new Bytes(parts.reduce((v,b)=>v+b.length,0)),n=0;for(let b of parts){out.set(b,n);n+=b.length}return out}
+ static isBuffer(b){return b instanceof Bytes}
+ readUInt16LE(i){return this[i]|this[i+1]<<8}
+ readUInt32LE(i){return (this.readUInt16LE(i)|this.readUInt16LE(i+2)<<16)>>>0}
+ writeUInt32LE(v,i){this[i]=v;this[i+1]=v>>>8;this[i+2]=v>>>16;this[i+3]=v>>>24}
+ writeUInt32BE(v,i){this[i]=v>>>24;this[i+1]=v>>>16;this[i+2]=v>>>8;this[i+3]=v}
+ copy(out,at){out.set(this,at)}
+ equals(b){return b.length===this.length&&this.every((x,i)=>x===b[i])}
+ indexOf(x){if(typeof x!=='string')return super.indexOf(x);let b=Bytes.from(x);for(let i=0;i<=this.length-b.length;i++)if(this[i]===b[0]&&b.every((v,j)=>this[i+j]===v))return i;return -1}
+ toString(t,i,j){const a=this.subarray(i,j);if(t!=='base64')return dec.decode(a);let s='';for(let k=0;k<a.length;k+=16384)s+=String.fromCharCode(...a.subarray(k,k+16384));return btoa(s)}
+}
+const Buffer=Bytes;
+const path={join:(...a)=>a.join('/'),dirname:f=>f.slice(0,f.lastIndexOf('/')),parse:f=>({name:f.split('/').pop().replace(/\.\w+$/,'')})};
+const files=new Map(),fs={
+ mkdirSync(){},existsSync:f=>files.has(f),readFileSync(f){if(!files.has(f))throw Error('缺少 '+f);return files.get(f)},
+ writeFileSync(f,b){files.set(f,typeof b==='string'?Bytes.from(b):b)},copyFileSync(a,b){this.writeFileSync(b,this.readFileSync(a))},
+ readdirSync:d=>[...files.keys()].filter(x=>x.startsWith(d+'/')).map(x=>x.slice(d.length+1))
+};
+function assert(v){if(!v)throw Error('光标二进制校验失败')}
+assert.equal=(a,b)=>assert(a===b);assert.deepEqual=(a,b)=>assert(JSON.stringify(a)===JSON.stringify(b));
+let cache=new WeakMap();
+function canvas(w,h){let c=document.createElement('canvas');c.width=w;c.height=h;return c.getContext('2d',{willReadFrequently:true})}
+function png(c){let b=Bytes.from(c.toDataURL().split(',')[1],'base64');cache.set(b,c);return b}
+async function load(input){
+ const b=typeof input==='string'?fs.readFileSync(input):input;
+ if(cache.has(b))return cache.get(b);
+ const im=new Image();im.src='data:image/'+(b[0]===60?'svg+xml':'png')+';base64,'+b.toString('base64');
+ await new Promise((ok,fail)=>{im.onload=ok;im.onerror=()=>fail(Error("图片解码失败"))});cache.set(b,im);return im
+}
+function sharp(input,opt){
+ let resize,area,raw,layers,angle;
+ async function render(){
+ let im;
+ if(opt?.raw){const {width,height}=opt.raw;let g=canvas(width,height);g.putImageData(new ImageData(new Uint8ClampedArray(input),width,height),0,0);im=g.canvas}
+ else im=await load(input);
+ const {left=0,top=0,width:w,height:h}=area||im;
+ let [W,H,k]=resize||[w,h,{}],g=canvas(W,H);
+ if(k.kernel==='nearest')g.imageSmoothingEnabled=false;
+ else g.imageSmoothingQuality='high';
+ const r=Math.min(W/w,H/h);g.drawImage(im,left,top,w,h,(W-r*w)/2,(H-r*h)/2,w*r,h*r);
+ if(angle){
+ let a=angle*Math.PI/180,c=Math.abs(Math.cos(a)),s=Math.abs(Math.sin(a)),t=canvas(Math.ceil(W*c+H*s),Math.ceil(H*c+W*s));
+ t.translate(t.canvas.width/2,t.canvas.height/2);t.rotate(a);t.drawImage(g.canvas,-W/2,-H/2);g=t
+ }
+ for(let p of layers||[])g.drawImage(await load(p.input),p.left,p.top);
+ return g
+ }
+ return {toColourspace(){return this},ensureAlpha(){return this},removeAlpha(){return this},png(){return this},
+ rotate(a){angle=a;return this},resize(w,h,k={}){resize=[w,h,k];return this},extract(a){area=a;return this},raw(){raw=true;return this},composite(l){layers=l;return this},
+ async metadata(){let im=await load(input);return {width:im.width,height:im.height,hasAlpha:true}},
+ async toBuffer(o){let g=await render(),{width,height}=g.canvas;let data=raw?new Bytes(g.getImageData(0,0,width,height).data):png(g.canvas);return o?.resolveWithObject?{data,info:{width,height}}:data},
+ async toFile(f){fs.writeFileSync(f,await this.toBuffer())}}
+}
+const mods={'./runtime.cjs':{sharp,fs,path,names},'node:assert':assert};
+function require(id){if(!mods[id])throw Error('缺少组件 '+id);return mods[id]}
+// Accept alpha, solid key colours, or a nearly white exterior.
+async function normalize(bytes,name){
+ if(bytes.length>30*1024*1024)throw Error(name+' 超过 30 MB');
+ const type=bytes[0]===137?'png':bytes[0]===255?'jpeg':bytes[0]===82?'webp':'';
+ if(!type)throw Error(name+' 需要 PNG、JPEG 或 WebP');
+ let im=new Image();im.src='data:image/'+type+';base64,'+bytes.toString('base64');
+ try{await new Promise((ok,fail)=>{im.onload=ok;im.onerror=fail})}catch{throw Error(name+' 图片打不开，请重新导出')}
+ let w=im.width,h=im.height;if(w*h>25000000||Math.min(w,h)<128)throw Error(name+' 分辨率不合适，请用 1024 像素左右的原图');
+ let g=canvas(w,h);g.drawImage(im,0,0);
+ let rgba=g.getImageData(0,0,w,h),d=rgba.data;
+ let clear=0,green=0,pink=0,white=0,n=0;
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+ let i=4*(y*w+x);if(d[i+3]<60)clear++;
+ if(x>2&&y>2&&x<w-3&&y<h-3)continue;
+ n++;if(Math.min(d[i],d[i+1],d[i+2])>=231)white++;if(d[i+1]>190&&Math.max(d[i],d[i+2])<75)green++;
+ if(d[i+1]<75&&Math.min(d[i],d[i+2])>190)pink++
+ }
+ if(clear<w*h*.05){
+ if(white>=n*.78){
+ // Flood from the outside. White inside closed, dark outlines belongs to the drawing.
+ const queue=new Int32Array(w*h);let head=0,tail=0;
+ function seed(p){
+  const i=p*4;if(!d[i+3])return;
+  const lo=Math.min(d[i],d[i+1],d[i+2]),hi=Math.max(d[i],d[i+1],d[i+2]);
+  if(lo<212||hi-lo>34)return;
+  d[i+3]=0;queue[tail++]=p
+ }
+ for(let x=0;x<w;x++){seed(x);seed((h-1)*w+x)}
+ for(let y=0;y<h;y++){seed(y*w);seed(y*w+w-1)}
+ while(head<tail){let p=queue[head++];if(p%w)seed(p-1);if(p%w<w-1)seed(p+1);if(p>=w)seed(p-w);if(p<w*(h-1))seed(p+w)}
+ if(tail<w*h*.05||tail>w*h*.94)throw Error(name+' 白底与主体连在一起，请只重出这张图，使用纯绿或品红底');
+ }else{
+ if(Math.max(green,pink)<n*.78)throw Error(name+' 没有真实透明背景。请只补这张图，换纯绿 #00FF00 或纯品红 #FF00FF 背景，避开角色用色，保留留白。');
+ const magenta=pink>green;
+ for(let i=0;i<d.length;i+=4){
+ let r=d[i],g1=d[i+1],b=d[i+2],gap=magenta?Math.min(r,b)-g1:g1-Math.max(r,b);
+ if(gap<45)continue;
+ const a=Math.max(0,Math.min(1,(222-gap)/177));
+ d[i+3]=Math.round(d[i+3]*a);
+ if(a>0)for(let j=0;j<3;j++)d[i+j]=Math.round((d[i+j]-((j===1)!==magenta?255:0)*(1-a))/a)
+ }
+ }
+ g.putImageData(rgba,0,0);
+ }
+ if(/^[FAB]$/.test(name)&&Math.abs(w/h-2/3)>.18)throw Error(name+' 图集比例异常，需要竖版两列三行');
+ return png(g.canvas)
+}
+const crcTable=Array.from({length:256},(_,c)=>{for(let j=0;j<8;j++)c=(c>>>1)^((c&1)?0xedb88320:0);return c>>>0});
+function crc(b){let c=-1;for(const x of b)c=crcTable[(c^x)&255]^(c>>>8);return (c^-1)>>>0}
+function zip(rows){
+ const parts=[],index=[];let offset=0;
+ for(const [name,body] of rows){
+ let key=Bytes.from(name),l=new Bytes(30),c=new Bytes(46),sum=crc(body);
+ l.writeUInt32LE(0x04034b50,0);l[4]=20;l[7]=8;l[12]=33;l.writeUInt32LE(sum,14);l.writeUInt32LE(body.length,18);l.writeUInt32LE(body.length,22);l[26]=key.length;
+ c.writeUInt32LE(0x02014b50,0);c[4]=20;c.set(l.subarray(4),6);c.writeUInt32LE(offset,42);parts.push(l,key,body);index.push(c,key);offset+=30+key.length+body.length
+ }
+ const tail=new Bytes(22),toc=Bytes.concat(index);
+ tail.writeUInt32LE(0x06054b50,0);tail[8]=tail[10]=rows.length;tail.writeUInt32LE(toc.length,12);tail.writeUInt32LE(offset,16);
+ const result=Bytes.concat([...parts,toc,tail]);
+ for(let i=0;i<index.length;i+=2){let c=index[i],start=c.readUInt32LE(42)+30+index[i+1].length;assert(crc(result.subarray(start,start+c.readUInt32LE(20)))===c.readUInt32LE(16))}
+ return result
+}
+
+(()=>{const module={};
+const {
+  sharp,
+  fs,
+  path
+} = require('./runtime.cjs');
+async function inspect(file) {
+  const meta = await sharp(file).metadata();
+  if (!meta.hasAlpha || meta.width < 128 || meta.height < 128) throw Error(file + ' 需要透明 PNG，长宽至少为 128 像素');
+  const {
+    data,
+    info: {
+      width: w,
+      height: h
+    }
+  } = await sharp(file).toColourspace('srgb').ensureAlpha().raw().toBuffer({
+    resolveWithObject: true
+  });
+  if (data.filter((n, i) => i % 4 === 3 && n < 60).length < w * h * .05) throw Error(file + ' 缺少有效透明区域');
+  if (!data.some((n, i) => i % 4 === 3 && n > 160)) throw Error(file + ' 全透明');
+  return {
+    data,
+    w,
+    h
+  };
+}
+// Connected regions give the true bounding boxes even with uneven gutters.
+async function split(file, kind, cache) {
+  const {
+    data,
+    w,
+    h
+  } = await inspect(file);
+  const seen = new Uint8Array(w * h),
+    stack = new Int32Array(w * h),
+    boxes = [];
+  for (let i = 0; i < w * h; i++) {
+    if (seen[i] || data[4 * i + 3] < 80) continue;
+    let top = 0,
+      size = 0,
+      x0 = w,
+      x1 = 0,
+      y0 = h,
+      y1 = 0;
+    seen[i] = 1;
+    stack[top++] = i;
+    while (top) {
+      const j = stack[--top],
+        x = j % w,
+        y = Math.floor(j / w);
+      x0 = Math.min(x0, x);
+      x1 = Math.max(x1, x);
+      y0 = Math.min(y0, y);
+      y1 = Math.max(y1, y);
+      size++;
+      for (let dy = -1; dy <= 1; dy++)
+        for (let dx = -1; dx <= 1; dx++) {
+          let at = j + dy * w + dx;
+          if (x + dx >= 0 && x + dx < w && at >= 0 && at < w * h && !seen[at] && data[at * 4 + 3] >= 80) {
+            seen[at] = 1;
+            stack[top++] = at;
+          }
+        }
+    }
+    if (size > w * h * .002) boxes.push({
+      x0,
+      y0,
+      x1,
+      y1,
+      size
+    });
+  }
+  const slots = Array.from({
+    length: 6
+  }, () => []);
+  for (const b of boxes) {
+    const j = Math.floor((b.x0 + b.x1) / w) + 2 * Math.floor((b.y0 + b.y1) * 1.5 / h);
+    slots[j].push(b);
+  }
+  for (let i = 0; i < 6; i++) {
+    const slot = slots[i],
+      dest = path.join(cache, kind + i + '.png');
+    const fix = path.join(path.dirname(file), 'fix', kind + i + '.png');
+    if (fs.existsSync(fix)) {
+      await inspect(fix);
+      fs.copyFileSync(fix, dest);
+      continue;
+    }
+    if (!slot.length || slot.some(b => b.x1 - b.x0 > w * .56 || b.y1 - b.y0 > h * .39) || Math.max(...slot
+        .map(b => b.size)) < w * h * .011)
+      throw Error(file + ' ' + kind + i + ' 缺图或越格。重做该图集或单独补 fix/' + kind + i + '.png');
+    const left = Math.max(0, Math.min(...slot.map(b => b.x0)) - 3),
+      top = Math.max(0, Math.min(...slot.map(b => b.y0)) - 3);
+    const width = Math.min(w, Math.max(...slot.map(b => b.x1)) + 4) - left,
+      height = Math.min(h, Math.max(...slot.map(b => b.y1)) + 4) - top;
+    await sharp(file).extract({
+      left,
+      top,
+      width,
+      height
+    }).png().toFile(dest);
+  }
+}
+module.exports = async function prepare(input, cache) {
+  fs.mkdirSync(cache, {
+    recursive: true
+  });
+  await inspect(path.join(input, 'master.png'));
+  for (const k of ['F', 'A', 'B']) await split(path.join(input, k + '.png'), k, cache);
+};
+
+mods['./slice.cjs']=module.exports})();
+(()=>{const module={};
+const {
+  sharp,
+  fs,
+  path,
+  names
+} = require('./runtime.cjs');
+const labels = '正常选择 帮助选择 后台运行 忙碌 精确选择 文本选择 手写输入 不可用 垂直调整 水平调整 对角调整一 对角调整二 移动 候选选择 链接选择'.split(' ');
+const keys =
+  'Arrow Help AppStarting Wait Crosshair IBeam Pen No SizeNS SizeWE SizeNWSE SizeNESW SizeAll UpArrow Hand'
+  .split(' ');
+const pads = i => String(i + 1).padStart(2, '0');
+const sizes = [32, 48, 64, 96],
+  tau = Math.PI * 2;
+const u32 = (...a) => {
+  const b = Buffer.alloc(a.length * 4);
+  a.forEach((v, i) => b.writeUInt32LE(v, i * 4));
+  return b
+};
+const chunk = (id, ...bs) => {
+  const b = Buffer.concat(bs);
+  return Buffer.concat([Buffer.from(id), u32(b.length), b, Buffer.alloc(b.length % 2)])
+};
+
+function ani(frames, rate) {
+  const n = frames.length;
+  return chunk('RIFF', Buffer.from('ACON'), chunk('anih', u32(36, n, n, 0, 0, 0, 0, rate, 1)), chunk('LIST',
+    Buffer.from('fram'), ...frames.map(b => chunk('icon', b))));
+}
+const blank = '#00000000';
+const scale = (s, n) => sharp(s).resize(n, n, {
+  fit: 'contain',
+  background: blank
+}).toColourspace('srgb').ensureAlpha();
+async function cur(s, hots) {
+  const h = Buffer.alloc(6 + 16 * sizes.length);
+  h[2] = 2;
+  h[4] = sizes.length;
+  const parts = [h];
+  let offset = h.length;
+  for (const [i, n] of sizes.entries()) {
+    const pix = await scale(s, n).raw().toBuffer(),
+      stride = Math.ceil(n / 32) * 4;
+    const data = Buffer.alloc(n * (4 * n + stride));
+    for (let j = 0; j < n * n; j++) {
+      const col = j % n,
+        row = n - 1 - Math.floor(j / n),
+        q = 4 * (row * n + col);
+      data[q] = pix[j * 4 + 2];
+      data[q + 1] = pix[j * 4 + 1];
+      data[q + 2] = pix[j * 4];
+      data[q + 3] = pix[j * 4 + 3];
+      if (!data[q + 3]) data[4 * n * n + row * stride + (col >> 3)] |= 128 >> (col % 8);
+    }
+    const dib = Buffer.concat([u32(40, n, 2 * n, 0x200001, 0, data.length, 0, 0, 0, 0), data]);
+    const j = 6 + i * 16;
+    h[j] = h[j + 1] = n;
+    h[j + 4] = hots[i][0];
+    h[j + 6] = hots[i][1];
+    h.writeUInt32LE(dib.length, j + 8);
+    h.writeUInt32LE(offset, j + 12);
+    offset += dib.length;
+    parts.push(dib);
+  }
+  return Buffer.concat(parts);
+}
+const svg = (s, n = 384) => Buffer.from(
+  '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="' + n +
+  '" height="' + n + '" viewBox="0 0 128 128"><g stroke-linejoin="round" stroke-linecap="round">' + s +
+  '</g></svg>');
+const group = (t, s) => '<g transform="' + t + '">' + s + '</g>';
+const at = (x, y, s, a = 0, k = 1) => group('translate(' + x + ' ' + y + ') rotate(' + a + ') scale(' + k +
+  ')', s);
+const embed = (src, x, y, k) => '<image x="' + x + '" y="' + y + '" width="' + k + '" height="' + k +
+  '" preserveAspectRatio="xMidYMid meet" xlink:href="data:image/png;base64,' + src + '"/>';
+// Find the largest light-coloured shaft. Work in its own coordinate system to keep
+// hands, hair and hats from pulling a diagonal hotspot away from the centreline.
+function axisProbe(pixels,n,sign){
+ let mask=new Uint8Array(n*n),q=new Int32Array(n*n),best=[];
+ for(let i=0;i<n*n;i++){
+  const j=i*4,r=pixels[j],g=pixels[j+1],b=pixels[j+2];
+  if(pixels[j+3]>145&&Math.min(r,g,b)>167&&Math.max(r,g,b)-Math.min(r,g,b)<64)mask[i]=1;
+ }
+ for(let i=0;i<mask.length;i++)if(mask[i]){
+  let head=0,tail=1;q[0]=i;mask[i]=0;
+  while(head<tail){const p=q[head++];for(let j of [p-1,p+1,p-n,p+n])if(mask[j]&&Math.abs(p%n-j%n)<2){q[tail++]=j;mask[j]=0}}
+  if(tail>best.length)best=q.slice(0,tail);
+ }
+ if(best.length<n*n*.024)return {reason:'未找到清晰的浅色双向箭杆'};
+ const N=best.length;let x=0,y=0,xx=0,xy=0,yy=0;
+ for(let i of best){const a=i%n,b=Math.floor(i/n);x+=a;y+=b;xx+=a*a;yy+=b*b;xy+=a*b}
+ x/=N;y/=N;
+ let angle=Math.atan2(2*(xy/N-x*y),xx/N-x*x-yy/N+y*y)/2;
+ if(Math.abs(angle-sign*Math.PI/4)>.38)return {reason:'斜向可能错误或主体被遮挡'};
+ const c=Math.cos(angle),s=Math.sin(angle);
+ let u=[],v=[];for(let i of best){let a=i%n-x,b=Math.floor(i/n)-y;u.push(a*c+b*s);v.push(-a*s+b*c)}
+ let lo=Infinity,hi=-Infinity;for(let a of u){lo=Math.min(lo,a);hi=Math.max(hi,a)}
+ const len=hi-lo,widths=Array(40).fill(0),center=[];
+ for(let j=0;j<N;j++){
+  let t=(u[j]-lo)/len;widths[Math.min(39,Math.floor(t*40))]++;
+  if(t>.4&&t<.6)center.push(v[j]);
+ }
+ if(!center.length||len<n*.65)return {reason:'箭杆被遮断或过短'};
+ center.sort((a,b)=>a-b);let m=center[center.length>>1],mid=(lo+hi)/2;
+ const pt=[x+c*mid-m*s,y+s*mid+m*c],avg=widths.slice(16,24).reduce((a,b)=>a+b)/8;
+ const strength=[Math.max(...widths.slice(0,14)),Math.max(...widths.slice(26))].map(x=>x/avg);
+ const reason=strength[0]<1.30?'左端疑似缺少三角箭尖':strength[1]<1.30?'右端疑似缺少三角箭尖':'';
+ return {pt,reason,strength};
+}
+
+async function targets(img, i, job={}, warnings=[]) {
+  const n = 384,
+    pixels = await scale(img, n).raw().toBuffer();
+  const a = [];
+  for (let k = 0; k < n * n; k++)
+    if (pixels[4 * k + 3] > 160) a.push([k % n, Math.floor(k / n)]);
+  const pick = (f, filter = () => true, margin = 1) => {
+    let s = Infinity,
+      xy = [];
+    for (let [x, y] of a)
+      if (filter(x, y)) s = Math.min(s, f(x, y));
+    for (let [x, y] of a)
+      if (filter(x, y) && f(x, y) < s + margin) xy.push([x, y]);
+    return [0, 1].map(j => xy.reduce((q, p) => q + p[j], 0) / xy.length);
+  };
+  const avg = (a, b) => a.map((v, j) => (v + b[j]) / 2);
+  const west = () => pick((x, y) => x, (x, y) => y > 150, 3);
+  const east = () => pick((x, y) => -x, (x, y) => y > 180, 3);
+  const north = () => pick((x, y) => y, (x, y) => x < 184, 3);
+  const south = () => pick((x, y) => -y, (x, y) => x < 214, 3);
+  let pos;
+  if (i <= 2) pos = pick((x, y) => x * .74 + y, (x, y) => x < 98, 4);
+  if (i === 5) {
+    const cols = Array(186).fill(0);
+    for (let [x, y] of a)
+      if (x < 186) cols[x]++;
+    const best = Math.max(...cols),
+      xs = cols.map((c, x) => c >= best - 6 ? x : -1).filter(x => x >= 0);
+    pos = [(xs[0] + xs.at(-1)) / 2, 192];
+  }
+  if (i === 6) pos = pick((x, y) => x - y, () => true, 7);
+  if (i === 7) pos = [132, 253];
+  if (i === 8) pos = avg(north(), south());
+  if (i === 9) pos = avg(west(), east());
+  if (i === 10) pos = avg(pick((x, y) => x + y), pick((x, y) => -x - y));
+  if (i === 11) pos = avg(pick((x, y) => x - y), pick((x, y) => -x + y));
+  if (i === 10 || i === 11) {
+    const key=i===10?'B2':'B3',axis=axisProbe(pixels,n,i===10?1:-1);
+    if(axis.pt)pos=axis.pt;
+    if(axis.reason){
+      const msg=key+' '+axis.reason+'。请检查 '+(i===10?'↖↘':'↙↗')+' 两端，需补画时只重做 fix/'+key+'.png';
+      if((axis.strength||axis.reason.includes('斜向'))&&!job.reviewedDiagonals?.includes(key))throw Error(msg);
+      warnings.push(msg);
+    }
+  }
+  if (i === 12) pos = [south()[0], west()[1]];
+  if (i === 13) pos = north();
+  if (i === 14) pos = pick((x, y) => y, (x, y) => x < 112, 6);
+  return pos.map(v => (v + .5) / 3)
+}
+async function states(k, faces, dir, job, warnings) {
+  const [base, shade0, ice0, w, ivory] = [
+    ['#7167ac', '#d6daff', '#98b8fa', 3.6, '#fffdf9'],
+    ['#212056', '#bed3ff', '#5186de', 4.3, '#fffefd'],
+    ['#746684', '#f0dcc6', '#9aabc8', 4, '#fff4de'],
+    ['#131331', '#b3d8ff', '#449cf5', 5.8, '#fffdfa'],
+    ['#191e4d', '#b1c9fa', '#4d8bff', 5.1, '#fffaf6'],
+    ['#4a487a', '#d5dcf8', '#84a4cf', 5, '#fff8ee'],
+    ['#554464', '#f2c7b0', '#7cb0ba', 3.8, '#fffaf2'],
+    ['#372839', '#edbd84', '#338a8c', 4.8, '#fff9ef'],
+    ['#282327', '#cb9944', '#507c88', 4.5, '#fff4d7'],
+    ['#362548', '#ff9268', '#298e99', 4.6, '#fff9ea'],
+    ['#432c40', '#eac881', '#459985', 5.2, '#fff8e8'],
+    ['#1c122d', '#80ffb7', '#fc59b9', 5.6, '#f5ffff'],
+    ['#53312c', '#f7c18d', '#cb685e', 4.5, '#fff8dd'],
+    ['#221f35', '#fbd154', '#5d85de', 5.9, '#f8fcff'],
+    ['#51494d', '#d9c6a8', '#89b4ae', 3.8, '#fffaf1'],
+    ['#253451', '#e8d589', '#53b8ad', 4.1, '#f5fffe']
+  ][k];
+  const ink = job.ink || base,
+    gold = job.gold || '#ffce6d',
+    rose = job.accent || (k === 3 ? '#ff8192' : '#ffafbf'),
+    wine = job.ink || ink;
+  const shade=job.gold||shade0, ice=job.accent||ice0;
+  const blush=job.accent?'#'+job.accent.slice(1).match(/../g).map(v=>Math.round(199+parseInt(v,16)*.22).toString(16).padStart(2,'0')).join(''):'#ffdce9';
+  const p = (d, f = ivory, b = w, c = ink) => '<path d="' + d + '" fill="' + f + '" stroke="' + c +
+    '" stroke-width="' + b + '"/>';
+  const line = (d, b = w, c = ink) => p(d, 'none', b, c);
+  const dot = (x, y, r, f, b = 0, c = ink) => '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' +
+    f + '" stroke="' + c + '" stroke-width="' + b + '"/>';
+  const flower = (x, y, s, r = 0) => at(x, y, Array.from({
+    length: 5
+  }, (_, j) => at(0, 0, p('M0 1Q-11 -5 -6 -12Q-2 -16 0 -12Q4 -16 7 -11Q10 -5 0 1', rose, w * .47,
+    wine), 72 * j)).join('') + dot(0, 0, 4.5, gold, 1.5, wine), r, s);
+  const star = (x, y, s) => at(x, y, p(k === 5 ? 'M0 -11L9 0 0 11 -9 0Z' :
+    'M0 -12Q1 -2 10 0Q1 2 0 12Q-1 2 -10 0Q-1 -2 0 -12', gold, 2.4), 0, s);
+  const head = (i, x, y, s) => embed(faces[i], x - s / 2, y - s / 2, s);
+  const states = Array(15);
+  states[0] = [null, null];
+  const bubble = k === 5 || k === 3 || k === 13 ? dot(0, 0, 20, k === 3 || k === 13 ? gold : blush, w) : p(
+    'M-15 -15C-6 -26 11 -25 19 -13C28 1 19 20 3 21Q-9 22 -16 14L-25 15L-20 5Q-24 -5 -15 -15Z', blush,
+    w);
+  const q = bubble + line('M-8 -6C-7 -16 9 -15 8 -6Q8 -2 2 1Q0 2 0 4', k === 3 ? 6 : 5) + dot(0, 12, 3,
+  ink);
+  const mail = p('M-22 -15H22V15H-22Z', ivory, w) + line('M-21 14L-5 -2M21 14L5 -2', 2.6, ice) + p(
+    'M-21 -14L0 3 21 -14Z', shade, 2.6) + flower(0, 3, .55);
+  const busyCircle = line('M-50 0A50 50 0 0 0 0 50M50 0A50 50 0 0 0 0 -50', w + 3.2, ink) + line(
+    'M-50 0A50 50 0 0 0 0 50M50 0A50 50 0 0 0 0 -50', 3.5, shade);
+  const token = (x, y, s) => {
+    if (job.motif === 'wave') return at(x,y,line('M-11 -3Q-6 -9 0 -3T11 -3M-11 4Q-6 -2 0 4T11 4',6,ink)+line('M-11 -3Q-6 -9 0 -3T11 -3M-11 4Q-6 -2 0 4T11 4',3,gold),0,s);
+    if (job.motif === 'ring') return at(x,y,dot(0,0,10,gold,2.5)+dot(0,0,5,ice,2),0,s);
+    if (job.motif === 'flower') return flower(x, y, s);
+    if (job.motif === 'heart') return at(x, y, p('M0 11L-10 0C-17 -10 -4 -17 0 -8C5 -17 17 -10 10 0Z',
+      rose, 2.7), 0, s);
+    if (job.motif === 'crystal') return at(x, y, p('M0 -13L10 0 0 13 -10 0Z', ice, 2.7) + line('M0 -8V6',
+      2, ivory), 0, s);
+    if (job.motif === 'leaf') return at(x, y, p('M-8 10Q-14 -8 10 -12Q13 9 -8 10Z', rose, 2.7) + line(
+      'M-8 10L4 -5', 2), 0, s);
+    return star(x, y, s * 1.2);
+  };
+  const busyStars = token(0, -50, .75) + token(0, 50, .75) + star(50, 0, .8) + star(-50, 0, .8);
+  const working = job.motif === 'flower' ? mail : dot(0, 0, 18, ivory, w) + token(0, 0, 1.1);
+  states[3] = [
+    [64, 64], t => at(64, 64, busyCircle, t * 180 / Math.PI) + head(2, 64, 64, 88) + at(64, 64, busyStars,
+      t * 180 / Math.PI), 6
+  ];
+  const ring = (k === 1 || k === 7 || k === 10) ? p('M-31 0L0 -31 31 0 0 31Z', 'none', 8) + p('M-31 0L0 -31 31 0 0 31Z', 'none', 4,
+    shade) : dot(0, 0, 30, 'none', w + 4) + dot(0, 0, 30, 'none', 4, shade);
+  const cross = 'M0 -44V-12M0 12V44M-44 0H-12M12 0H44';
+  states[4] = [
+    [51, 77], t => head(4, 93, 35, 65) + at(51, 77, ring + line(cross, w + 6) + line(cross, 5, ivory) +
+      dot(0, 0, 4, ink) + at(0, 0, star(30, 0, .77) + star(-30, 0, .77), t * 180 / Math.PI)), 7
+  ];
+  for (const [i, src] of Object.entries({
+      1: 'A0',
+      2: 'A1',
+      5: 'A2',
+      6: 'A3',
+      7: 'A4',
+      8: 'B0',
+      9: 'B1',
+      10: 'B2',
+      11: 'B3',
+      12: 'B4',
+      13: 'B5',
+      14: 'A5'
+    })) {
+    const b = raw(path.join(dir, src + '.png')),
+      idx = +i;
+    const img = await scale(b, 384).png().toBuffer();
+    const pt = await targets(img, idx, job, warnings);
+    const body = embed(img.toString('base64'), 0, 0, 128);
+    if (idx === 1) states[idx] = [pt, t => body + at(102, 100 + 3 * Math.sin(t), q, 8 * Math.sin(t), .92),
+      8];
+    else if (idx === 2) states[idx] = [pt, t => body + at(100, 102 + 4 * Math.sin(t), working, -8 + 6 * Math
+      .cos(t)), 6];
+    else states[idx] = [pt, () => img];
+  }
+  return states;
+}
+const raw = f => fs.readFileSync(f),
+  img64 = f => raw(f).toString('base64');
+const txt = (x, y, s, n, c = '#21395b', w = 600, a = 'middle') => '<text x="' + x + '" y="' + y +
+  '" text-anchor="' + a + '" font-family="Microsoft YaHei" font-weight="' + w + '" font-size="' + n +
+  '" fill="' + c + '">' + s + '</text>';
+const rect = (x, y, w, h, c, r = 16) => '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h +
+  '" rx="' + r + '" fill="' + c + '"/>';
+const sheet = (w, h, s, layers, dest) => sharp(Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="' +
+  w + '" height="' + h + '">' + s + '</svg>')).composite(layers).png().toFile(dest);
+async function draw(s, k, t) {
+  if (Buffer.isBuffer(s)) return s;
+  const buf = svg(s, 384);
+  if (k === 2) {
+    const data = await sharp(buf).ensureAlpha().raw().toBuffer();
+    for (let j = 0; j < data.length; j += 4) {
+      let x = (j / 4) % 384,
+        y = Math.floor(j / 1536),
+        v = Math.sin(7 * x + 13 * y) * (4325.432);
+      if (data[j + 3] && v - Math.floor(v) > .69)
+        for (let c = 0; c < 3; c++) data[j + c] = Math.round(data[j + c] * .78 + 255 * .22);
+    }
+    return sharp(data, {
+      raw: {
+        width: 384,
+        height: 384,
+        channels: 4
+      }
+    }).png().toBuffer();
+  }
+  if (k === 4 || k === 10) {
+    const src = await sharp(buf).ensureAlpha().raw().toBuffer();
+    const data = Buffer.alloc(384 * 384 * 4);
+    for (let y = 0; y < 384; y++)
+      for (let x = 0; x < 384; x++) {
+        const start = ((y - y % 3 + 1) * 384 + x - x % 3 + 1) * 4;
+        data.writeUInt32LE(src.readUInt32LE(start), (y * 384 + x) * 4);
+      }
+    return sharp(data, {
+      raw: {
+        width: 384,
+        height: 384,
+        channels: 4
+      }
+    }).png().toBuffer();
+  }
+  return sharp(buf).png().toBuffer();
+}
+async function build(k, job, input, dir, cache) {
+  const printFrames = {};
+  const name = names[k],
+    sub = path.join(dir, '光标');
+  for (const d of [sub, dir + '/透明图片', cache]) fs.mkdirSync(d, {
+    recursive: true
+  });
+  const master = path.join(input, 'master.png');
+  const faces = Array.from({
+    length: 6
+  }, (_, i) => img64(path.join(cache, 'F' + i + '.png')));
+  const warnings=[];
+  const defs = await states(k, faces, cache, job, warnings);
+  for(const msg of warnings)console.warn(msg);
+  const pointer = await scale(master, 384).png().toBuffer();
+  defs[0] = [await targets(pointer, 0), () => pointer];
+  for (let i = 0; i < 15; i++) {
+    const opt = job.hotspots?.[pads(k)]?.[keys[i]];
+    if (opt) defs[i][0] = opt;
+    const pt = defs[i][0];
+    if (!Array.isArray(pt) || pt.length !== 2 || !pt.every(x => Number.isFinite(x) && x >= 0 && x < 128))
+      throw Error('校准失败，请给 ' + name + ' ' + keys[i] + ' 指定 hotspots');
+  }
+  let layers = [],
+    debug = [],
+    data = [];
+  const mix=(a,b,f)=>'#'+a.slice(1).match(/../g).map((x,i)=>Math.round(parseInt(x,16)*(1-f)+parseInt(b.slice(1+i*2,3+i*2),16)*f).toString(16).padStart(2,'0')).join('');
+  const theme={motif:job.motif||'star',accent:job.accent||await require('./promo.cjs').accentFrom(master),ink:job.ink,gold:job.gold,
+    portrait:(await scale(path.join(cache,'F0.png'),192).png().toBuffer()).toString('base64')};
+  theme.ink=theme.ink||mix(theme.accent,'#121216',.74);
+  theme.gold=theme.gold||mix(theme.accent,'#ffffff',.4);
+  const dark=mix(theme.ink,'#111111',.25), mid=mix(theme.accent,dark,.60), tint=mix('#ffffff',theme.accent,.12);
+  let art = rect(0, 0, 1320, 1030, mix('#ffffff',theme.accent,.06), 0) + txt(42, 50, 'WINDOWS    /    CURSOR STUDIO', 16,
+    mid, 700, 'start') + txt(40, 109, job.heading + ' · ' + name.slice(3), Math.min(43, Math.floor(
+    760 / (Array.from(job.title).length + 10))), dark, 700, 'start') + txt(1276, 104,
+    '15 款光标    /    4 组动效    /    4 档尺寸', 21, mid, 600, 'end');
+  for (const [i, [pt, fn, rate]] of defs.entries()) {
+    const file = pads(i) + '-' + labels[i] + '-' + keys[i],
+      count = rate ? 12 : 1;
+    const hots = sizes.map(n => pt.map(v => Math.floor(v * n / 128)));
+    let frames = [],
+      preview = [],
+      card;
+    for (let j = 0; j < count; j++) {
+      const b = i === 0 ? await scale(master, 384).png().toBuffer() : await draw(fn(tau * j / count), k, j);
+      if (!j) {
+        card = b;
+        fs.writeFileSync(dir + '/透明图片/' + file + '.png', b);
+      } {
+        if (!j && pt) {
+          for (let [index, n] of sizes.entries()) {
+            const rgba = await scale(b, n).raw().toBuffer();
+            const [x, y] = hots[index];
+            let best = Infinity;
+            for (let u = Math.max(0, x - 2); u <= Math.min(n - 1, x + 2); u++)
+              for (let v = Math.max(0, y - 2); v <= Math.min(n - 1, y + 2); v++) {
+                const a = rgba[4 * (v * n + u) + 3],
+                  cost = (u - x) ** 2 + (v - y) ** 2 + (255 - a) / 512;
+                if (a >= 118 && cost < best) {
+                  best = cost;
+                  hots[index] = [u, v]
+                }
+              }
+          }
+        }
+        frames.push(await cur(b, hots));
+        if (rate && [0, 4, 8].includes(j)) (printFrames[i] ??= {})[j] = b;
+        preview.push((await scale(b, 96).png().toBuffer()).toString('base64'));
+      }
+    }
+    const l = 42 + i % 5 * 250,
+      y = 145 + Math.floor(i / 5) * 258;
+    art += rect(l, y, 236, 244, '#fff') + txt(l + 22, y + 29, pads(i), 15, mid) + txt(l + 118, y +
+      223, labels[i], 21, dark);
+    if (rate) art += rect(l + 79, y + 5, 78, 23, tint, 10) + txt(l + 118, y + 22, '动态', 14, mid);
+    layers.push({
+      input: await sharp(card).resize(164, 164, {
+        kernel: (k === 4 || k === 10) ? 'nearest' : 'lanczos3'
+      }).png().toBuffer(),
+      left: l + 36,
+      top: y + 30
+    });
+    const sm = await scale(card, 48).png().toBuffer();
+    layers.push({
+      input: sm,
+      left: 63 + i * 82,
+      top: 943
+    });
+    {
+      const actual = file + (rate ? '.ani' : '.cur');
+      fs.writeFileSync(sub + '/' + actual, rate ? ani(frames, rate) : frames[0]);
+      data.push({
+        label: labels[i],
+        file: actual,
+        hots,
+        rate: rate || 0,
+        frames: preview,
+        poster: (await sharp(card).resize(176, 176, {
+          kernel: (k === 4 || k === 10) ? 'nearest' : 'lanczos3'
+        }).png().toBuffer()).toString('base64')
+      });
+    } {
+      let [hx, hy] = pt;
+      const marker = '<circle cx="' + hx + '" cy="' + hy +
+        '" r="2.4" fill="none" stroke="#f00" stroke-width=".7"/><circle cx="' + hx + '" cy="' + hy +
+        '" r=".5" fill="#f00"/>';
+      debug.push({
+        input: card,
+        left: i % 5 * 384,
+        top: Math.floor(i / 5) * 384
+      }, {
+        input: svg(marker),
+        left: i % 5 * 384,
+        top: Math.floor(i / 5) * 384
+      });
+    }
+  }
+  art += rect(42, 920, 1236, 94, dark);
+  await sheet(1320, 1030, art, layers, dir + '/套装预览.png');
+  await sheet(1920, 1152, rect(0, 0, 1920, 1152, '#ddd'), debug, cache + '/marker.png');
+  fs.writeFileSync(path.join(cache, 'data.json'), JSON.stringify({
+    theme, name,
+    data
+  }));
+  return { printFrames, theme, name, data, warnings };
+}
+module.exports = {
+  build
+};
+
+mods['./render.cjs']=module.exports})();
+(()=>{const module={};
+const {
+  fs,
+  path
+} = require('./runtime.cjs'), assert = require('node:assert');
+module.exports = function check(folder, rows) {
+  const files = fs.readdirSync(folder);
+  assert.equal(files.length, 15);
+  assert.equal(files.filter(s => s.endsWith('.ani')).length, 4);
+  for (const row of rows) {
+    const f = fs.readFileSync(path.join(folder, row.file)),
+      pieces = [];
+    if (row.rate) {
+      assert.equal(f.toString('ascii', 0, 4), 'RIFF');
+      assert.equal(f.readUInt32LE(4), f.length - 8);
+      assert.equal(f.toString('ascii', 8, 12), 'ACON');
+      let j = f.indexOf('fram') + 4;
+      while (j < f.length) {
+        assert.equal(f.toString('ascii', j, j + 4), 'icon');
+        let len = f.readUInt32LE(j + 4);
+        pieces.push(f.subarray(j + 8, j + 8 + len));
+        j += 8 + len;
+      }
+      assert.equal(pieces.length, 12);
+      assert(pieces.some(p => !p.equals(pieces[0])));
+    } else pieces.push(f);
+    for (let p of pieces) {
+      assert.equal(p.readUInt16LE(2), 2);
+      assert.equal(p.readUInt16LE(4), 4);
+      for (let [i, n] of [32, 48, 64, 96].entries()) {
+        const j = 6 + i * 16,
+          x = p[j + 4],
+          y = p[j + 6],
+          off = p.readUInt32LE(j + 12) + 40;
+        assert.deepEqual([p[j], p[j + 1], x, y], [n, n, ...row.hots[i]]);
+        assert(x < n && y < n);
+        const a = p[off + 4 * ((n - 1 - y) * n + x) + 3];
+        if (!(a >= 40)) throw Error(row.file + ' ' + n + ' px 点击点透明，检查 marker.png 并校正 hotspots');
+      }
+    }
+  }
+};
+
+mods['./validate.cjs']=module.exports})();
+(()=>{const module={};
+// Build the creator's 3:4 gallery from the same pixels used to encode CUR and ANI.
+const {fs,path,sharp}=require('./runtime.cjs');
+const W=1200,H=1600;
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+const svg=(s,w=W,h=H)=>Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="'+w+'" height="'+h+'">'+s+'</svg>');
+const rgb=h=>h.match(/[a-f\d]{2}/gi).map(x=>parseInt(x,16));
+const mix=(a,b,f)=>'#'+rgb(a).map((x,i)=>Math.round(x*(1-f)+rgb(b)[i]*f).toString(16).padStart(2,'0')).join('');
+const paper='#fffcf5';
+const pad=i=>String(i).padStart(2,'0');
+const units=s=>Array.from(String(s)).reduce((n,c)=>n+(/[\x00-\x7f]/.test(c)?.67:1),0);
+const rect=(x,y,w,h,r,color,stroke='none',line=2)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="'+color+'" stroke="'+stroke+'" stroke-width="'+line+'"/>';
+const text=(s,x,y,size,color,w=1060,weight=700,anchor='middle')=>'<text x="'+x+'" y="'+y+'" fill="'+color+'" text-anchor="'+anchor+'" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-weight="'+weight+'" font-size="'+Math.min(size,w/units(s))+'">'+esc(s)+'</text>';
+const shine=(x,y,r,color)=>'<path transform="translate('+x+' '+y+') scale('+r/32+')" d="M0 -40 Q4 -4 32 0 Q4 4 0 40 Q-4 4 -32 0 Q-4 -4 0 -40Z" fill="'+color+'"/>';
+async function accentFrom(file) {
+ const pixels=await sharp(file).resize(90,90).ensureAlpha().raw().toBuffer();
+ const sum=[0,0,0];let total=0;
+ for(let i=0;i<pixels.length;i+=4){
+  if(pixels[i+3]<180)continue;
+  const col=[pixels[i],pixels[i+1],pixels[i+2]],hi=Math.max(...col),lo=Math.min(...col);
+  if(hi<75||hi-lo<20)continue;
+  const weight=(hi-lo)**1.3;
+  total+=weight;
+  col.forEach((v,c)=>sum[c]+=v*weight);
+ }
+ return total?'#'+sum.map(v=>Math.round(v/total).toString(16).padStart(2,'0')).join(''):'#8095ca';
+}
+async function gallery(set,job,dir,output,k){
+ const all=set.data,ani=all.map((x,i)=>x.rate?i:-1).filter(i=>i>=0);
+ if(all.length!==15||ani.length!==4||ani.some(i=>all[i].frames.length!==12))throw Error('宣传图与套装数量不符');
+ fs.mkdirSync(output,{recursive:true});
+ const art=all.map(x=>path.join(dir,'透明图片',path.parse(x.file).name+'.png'));
+ const accent=job.accent||await accentFrom(art[0]), ink=mix(job.ink||mix(accent,'#14142c',.69),'#181728',.33), deep=mix(accent,ink,.48),
+ tint=mix(paper,accent,.14),soft=mix(paper,accent,.30),gold=job.gold||mix(accent,'#ffffff',.48);
+ const style=set.name.replace(/^\d+[- ]*/,'');
+ const kernel=(k===4||k===10)?'nearest':'lanczos3';
+ let s,images;
+ function start(n,tag){
+  images=[];
+  s='<defs><pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse"><path d="M48 0H0V48" fill="none" stroke="#fff" stroke-width="3" opacity=".48"/></pattern><linearGradient id="bg" x2=".28" y2="1"><stop stop-color="'+paper+'"/><stop offset="1" stop-color="'+tint+'"/></linearGradient></defs>'+rect(0,0,W,H,0,'url(#bg)')+rect(0,0,W,H,0,'url(#grid)');
+  s+=rect(66,61,72,52,26,deep)+text(pad(n),102,99,32,paper)+text(tag,163,101,36,deep,620,700,'start')+text('WINDOWS  /  CURSOR',1130,98,27,deep,367,700,'end');
+  s+='<path d="M68 142H1132" stroke="'+deep+'" stroke-width="3" stroke-dasharray="7 10" opacity=".36"/>';
+ }
+ async function put(file,x,y,size,angle=0){
+  const {data,info}=await sharp(file).resize(size,size,{kernel,fit:'contain',background:'#0000'}).rotate(angle,{background:'#0000'}).png().toBuffer({resolveWithObject:true});
+  const left=Math.round(x-info.width/2),top=Math.round(y-info.height/2);
+  if(left<0||top<0||left+info.width>W||top+info.height>H)throw Error('图片越界');
+  images.push({input:data,left,top});
+ }
+ async function save(name){
+  const dest=path.join(output,name+'.png');
+  await sharp(svg(s)).composite(images).removeAlpha().png().toFile(dest);
+  const meta=await sharp(dest).metadata();
+  if(meta.width!==W||meta.height!==H)throw Error('宣传图像素异常');
+ }
+ const title=job.character+'鼠标指针';
+ const note=[job.skin,style].filter(x=>x&&x!=='默认造型').join('  ·  ');
+ start(1,'桌面换装');
+ s+=text(title,600,315,143,ink,1070)+rect(156,373,888,85,44,deep)+text(note,600,432,48,paper,815);
+ s+='<ellipse cx="593" cy="870" rx="412" ry="377" fill="'+soft+'"/><ellipse cx="593" cy="862" rx="392" ry="361" fill="'+paper+'" stroke="'+deep+'" stroke-width="3" stroke-dasharray="10 14"/>';
+ for(const [x,y,r] of [[96,493,22],[287,1165,30],[950,555,35],[1070,604,13],[1045,953,21],[130,837,16]])s+=shine(x,y,r,gold);
+ await put(art[0],606,870,693);
+ for(const [i,x,y,a] of [[3,183,646,-10],[14,981,1100,9]]){
+ s+='<circle cx="'+x+'" cy="'+(y+10)+'" r="147" fill="'+soft+'"/><circle cx="'+x+'" cy="'+y+'" r="145" fill="#fff" stroke="'+deep+'" stroke-width="3"/>';
+ await put(art[i],x,y,222,a)}
+ s+=rect(68,1312,1064,218,55,ink);
+ for(const [i,v] of [[0,[all.length+' 枚','全套指针']],[1,[ani.length+' 组','动态效果']],[2,[all[0].hots.length+' 档','指针尺寸']]]){
+ const x=248+i*352;
+ if(i)s+=rect(x-176,1360,2,120,1,'#ffffff55');
+ s+=text(v[0],x,1419,74,paper)+text(v[1],x,1489,39,mix(paper,accent,.22),300)}
+ await save('01-主题封面');
+ start(2,job.character+'  /  '+style);
+ s+=text('全套 '+all.length+' 枚指针',600,284,104,ink)+text('带小星标的 '+ani.length+' 枚会动哦',600,361,43,deep);
+ for(let i=0;i<all.length;i++){
+  const x=68+i%3*360,y=409+Math.floor(i/3)*226;
+  s+=rect(x,y+8,344,208,34,soft)+rect(x,y,344,208,34,all[i].rate?'#fff7df':'#fff',mix(paper,deep,.29));
+  s+=text(pad(i+1),x+45,y+48,27,deep);
+  if(all[i].rate)s+=shine(x+303,y+42,22,gold);
+  await put(art[i],x+172,y+81,142);
+  s+=text(all[i].label,x+172,y+190,36,ink,302);
+ }
+ await save('02-全套图鉴');
+ start(3,job.character+'  /  '+style);
+ s+=text('鼠标一忙，TA 就动了',600,284,102,ink,1080)+text('4 组动态指针  ·  动画分帧展示',600,360,43,deep);
+ for(const [row,id] of ani.entries()){
+  const y=418+row*281;
+  s+=rect(64,y+8,1072,252,53,soft)+rect(64,y,1072,252,53,'#ffffff')+rect(84,y+20,249,212,39,row%2?tint:'#fff2ce');
+  s+=text('0'+(row+1),208,y+107,66,deep)+text(all[id].label,208,y+178,42,ink,218);
+  for(const [j,f] of [0,4,8].entries()){
+   const x=477+j*251;
+   if(j)s+='<path d="M'+(x-132)+' '+(y+111)+'l13 15 -13 15" fill="none" stroke="'+deep+'" stroke-width="6" stroke-linecap="round"/>';
+   await put(set.printFrames?.[id]?.[f]||Buffer.from(all[id].frames[f],'base64'),x,y+125,206);
+  }
+ }
+ await save('03-动效分解');
+}
+module.exports=gallery;
+module.exports.accentFrom=accentFrom;
+
+mods['./promo.cjs']=module.exports})();
+const q=id=>document.getElementById(id),stat=t=>q('status').textContent=t;
+const task=JSON.parse(q('task').textContent),selected={},urls=[];
+let preferences={};
+const keys=['master','F','A','B'];
+function reset(){q('offer').hidden=true;for(let u of urls)URL.revokeObjectURL(u);urls.length=0;q('downloads').replaceChildren();for(let id of ['view','mark'])q(id).removeAttribute('src');q('check').hidden=true;stat('')}
+function href(data,type){const u=URL.createObjectURL(new Blob([data],{type}));urls.push(u);return u}
+function link(label,b,type,name){const a=document.createElement('a');a.href=href(b,type);a.textContent=label;a.download=name;q('downloads').append(a)}
+function escapeHtml(s){return s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')}
+function validateJob(j){
+ if(!Number.isInteger(j.style)||!names[j.style-1])throw Error('画风编号需要 1 到 '+names.length);
+ for(let k of ['character','skin'])if(typeof j[k]!=='string'||!j[k].trim()||j[k].length>60)throw Error('请检查角色名和皮肤名');
+ for(let k of ['accent','ink','gold'])if(j[k]!=null&&!/^#[\da-fA-F]{6}$/.test(j[k]))throw Error('请检查颜色 '+k);
+}
+function emit(payload){let out=document.createElement('pre');out.id='result';out.textContent=Bytes.from(JSON.stringify(payload)).toString('base64');document.body.replaceChildren(out)}
+async function processArt(job,source,automatic){
+ validateJob(job);cache=new WeakMap();files.clear();
+ const k=job.style-1, title=job.character+' · '+job.skin;job.heading=escapeHtml(title);job.title=title;
+ for(let key of keys)if(!source[key])throw Error('请加入 '+key+' 图稿');
+ for(const [name,b] of Object.entries(source)){
+ if(!keys.includes(name)&&!(/^[ABF][0-5]$/).test(name))continue;
+ const bytes=automatic?Bytes.from(b,'base64'):Bytes.from(await b.arrayBuffer());
+ files.set('input/'+(name.length===2?'fix/':'')+name+'.png',await normalize(bytes,name))
+ }
+
+ stat('正在分离各格并计算点击位置…');
+ await require('./slice.cjs')('input','qa');
+ stat('正在制作 11 枚静态光标和 4 枚动态光标…');
+ let set=await require('./render.cjs').build(k,job,'input','pack','qa');
+ require('./validate.cjs')('pack/光标',set.data);
+ const preview=template.replaceAll('{{title}}',()=>job.heading).replace('/*payload*/',()=>JSON.stringify([{name:set.name,data:set.data,theme:set.theme}]).replaceAll('<','\\u003c'));
+ fs.writeFileSync('pack/光标试用.html',preview);
+ if(job.promo===true)await require('./promo.cjs')(set,job,'pack','promo',k);
+ if(automatic&&!task.download){
+  const result={};if(set.warnings.length)result['qa/review.txt']=Bytes.from(set.warnings.join('\n')).toString('base64');for(const [file,b] of files)if(/^(pack|promo)\//.test(file)||['qa/marker.png','qa/data.json'].includes(file))result[file]=b.toString('base64');
+  emit(result);return
+ }
+ fs.writeFileSync('pack/使用说明.txt','本包为浏览器手动安装版，含 11 枚 CUR 和 4 枚 ANI。\r\n完整解压后打开光标试用.html。将光标目录保存在固定位置。在 Windows 控制面板 → 鼠标 → 指针，先将原方案另存，再按文件名前的编号选择对应项，浏览并替换，另存新方案后应用。还原时选回原方案。请保留自定义文件。\r\n');
+ const base=title.replace(/[<>:"/\\|?*\x00-\x1f]/g,'-').slice(0,50);
+ const collect=dir=>zip([...files].filter(([f])=>f.startsWith(dir+'/')).map(([f,b])=>[dir==='pack'?base+'-光标/'+f.slice(5):f.slice(6),b]));
+ const pack=collect('pack');
+ link('下载光标 ZIP',pack,'application/zip',base+'-手动安装.zip');
+ link('下载试用页',files.get('pack/光标试用.html'),'text/html',base+'-试用.html');
+ const downloadPromo=()=>link('下载小红书宣传图',collect('promo'),'application/zip',base+'-小红书宣传图.zip');
+ if(job.promo===true)downloadPromo();
+ else{
+  q('offer').hidden=false;
+  q('makePromo').onclick=async()=>{
+   q('makePromo').disabled=true;q('go').disabled=true;stat('正在用本套光标排版三张小红书宣传图…');
+   try{
+    await require('./promo.cjs')(set,job,'pack','promo',k);
+    downloadPromo();q('offer').hidden=true;stat('已制作小红书封面、全套图鉴和动效分解。请单独下载宣传图 ZIP。')
+   }catch(e){stat('宣传图未完成 · '+e.message)}
+   finally{q('makePromo').disabled=false;q('go').disabled=false}
+  }
+ }
+ q('view').src=href(files.get('pack/套装预览.png'),'image/png');q('check').hidden=false;q('mark').src=href(files.get('qa/marker.png'),'image/png');
+ stat('15 枚光标已生成，已核对四档尺寸、帧数、点击位置与 ZIP 校验码。请查看预览。'+set.warnings.join(' '))
+}
+async function go(){
+ q('go').disabled=true;reset();
+ try{if(task){await processArt(task.job,task.images,true);if(task.download)document.querySelector('main p').textContent=task.job.character+' · '+task.job.skin+' | 浏览器手动安装版'}
+ else await processArt({...preferences,character:q('character').value.trim()||'我的角色',skin:q('skin').value.trim()||'默认造型',style:+q('style').value,promo:q('promo').checked},selected,false)
+ }catch(e){if(task&&!task.download)emit({error:String(e.message),detail:String(e.stack).slice(0,600)});else stat('请检查素材 · '+e.message)}
+ finally{q('go').disabled=false}
+}
+if(task){
+ if(task.download){document.querySelector('section').hidden=true;document.querySelector('main p').textContent=task.job.character+' · '+task.job.skin+' | 正在用内嵌图稿制作，请稍候。';}
+ go()
+}else{
+ names.forEach((n,i)=>q('style').add(new Option(n,i+1)));
+ keys.forEach((key,i)=>{
+ let label=document.createElement('label');label.innerHTML='<img alt=""><b>'+['普通箭头','动作表情','功能图标','缩放箭头'][i]+'</b><br><span>'+key+'.png</span><input type="file" accept="image/png,image/webp,image/jpeg">';
+ let im=label.querySelector('img');label.querySelector('input').onchange=e=>{let b=e.target.files[0];if(b){reset();if(im.src)URL.revokeObjectURL(im.src);im.src=URL.createObjectURL(b);selected[key]=b}};q('art').append(label)
+ });
+ q('extra').onchange=async e=>{reset();try{for(const f of e.target.files){
+ let key=f.name.split('.')[0].toUpperCase();
+ if(/^[ABF][0-5]$/.test(key))selected[key]=f;
+ else if(f.name==='job.json'){preferences=JSON.parse((await f.text()).replace(/^\uFEFF/,''));q('style').value=preferences.styles[0];for(let k of ['character','skin'])q(k).value=preferences[k]||'';q('promo').checked=preferences.promo===true}
+ else throw Error('补图文件名需要像 A2.png 一样')
+ }q('fixes').textContent='补图 '+Object.keys(selected).filter(k=>k.length===2).join(' ')}catch(e){stat(e.message)}};
+ for(let id of ['character','skin','style','promo'])q(id).oninput=reset;
+ q('go').onclick=go
+}
+
+</script></html>

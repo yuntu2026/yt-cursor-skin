@@ -72,7 +72,42 @@ const at = (x, y, s, a = 0, k = 1) => group('translate(' + x + ' ' + y + ') rota
   ')', s);
 const embed = (src, x, y, k) => '<image x="' + x + '" y="' + y + '" width="' + k + '" height="' + k +
   '" preserveAspectRatio="xMidYMid meet" xlink:href="data:image/png;base64,' + src + '"/>';
-async function targets(img, i) {
+// Find the largest light-coloured shaft. Work in its own coordinate system to keep
+// hands, hair and hats from pulling a diagonal hotspot away from the centreline.
+function axisProbe(pixels,n,sign){
+ let mask=new Uint8Array(n*n),q=new Int32Array(n*n),best=[];
+ for(let i=0;i<n*n;i++){
+  const j=i*4,r=pixels[j],g=pixels[j+1],b=pixels[j+2];
+  if(pixels[j+3]>145&&Math.min(r,g,b)>167&&Math.max(r,g,b)-Math.min(r,g,b)<64)mask[i]=1;
+ }
+ for(let i=0;i<mask.length;i++)if(mask[i]){
+  let head=0,tail=1;q[0]=i;mask[i]=0;
+  while(head<tail){const p=q[head++];for(let j of [p-1,p+1,p-n,p+n])if(mask[j]&&Math.abs(p%n-j%n)<2){q[tail++]=j;mask[j]=0}}
+  if(tail>best.length)best=q.slice(0,tail);
+ }
+ if(best.length<n*n*.024)return {reason:'未找到清晰的浅色双向箭杆'};
+ const N=best.length;let x=0,y=0,xx=0,xy=0,yy=0;
+ for(let i of best){const a=i%n,b=Math.floor(i/n);x+=a;y+=b;xx+=a*a;yy+=b*b;xy+=a*b}
+ x/=N;y/=N;
+ let angle=Math.atan2(2*(xy/N-x*y),xx/N-x*x-yy/N+y*y)/2;
+ if(Math.abs(angle-sign*Math.PI/4)>.38)return {reason:'斜向可能错误或主体被遮挡'};
+ const c=Math.cos(angle),s=Math.sin(angle);
+ let u=[],v=[];for(let i of best){let a=i%n-x,b=Math.floor(i/n)-y;u.push(a*c+b*s);v.push(-a*s+b*c)}
+ let lo=Infinity,hi=-Infinity;for(let a of u){lo=Math.min(lo,a);hi=Math.max(hi,a)}
+ const len=hi-lo,widths=Array(40).fill(0),center=[];
+ for(let j=0;j<N;j++){
+  let t=(u[j]-lo)/len;widths[Math.min(39,Math.floor(t*40))]++;
+  if(t>.4&&t<.6)center.push(v[j]);
+ }
+ if(!center.length||len<n*.65)return {reason:'箭杆被遮断或过短'};
+ center.sort((a,b)=>a-b);let m=center[center.length>>1],mid=(lo+hi)/2;
+ const pt=[x+c*mid-m*s,y+s*mid+m*c],avg=widths.slice(16,24).reduce((a,b)=>a+b)/8;
+ const strength=[Math.max(...widths.slice(0,14)),Math.max(...widths.slice(26))].map(x=>x/avg);
+ const reason=strength[0]<1.30?'左端疑似缺少三角箭尖':strength[1]<1.30?'右端疑似缺少三角箭尖':'';
+ return {pt,reason,strength};
+}
+
+async function targets(img, i, job={}, warnings=[]) {
   const n = 384,
     pixels = await scale(img, n).raw().toBuffer();
   const a = [];
@@ -108,24 +143,45 @@ async function targets(img, i) {
   if (i === 9) pos = avg(west(), east());
   if (i === 10) pos = avg(pick((x, y) => x + y), pick((x, y) => -x - y));
   if (i === 11) pos = avg(pick((x, y) => x - y), pick((x, y) => -x + y));
+  if (i === 10 || i === 11) {
+    const key=i===10?'B2':'B3',axis=axisProbe(pixels,n,i===10?1:-1);
+    if(axis.pt)pos=axis.pt;
+    if(axis.reason){
+      const msg=key+' '+axis.reason+'。请检查 '+(i===10?'↖↘':'↙↗')+' 两端，需补画时只重做 fix/'+key+'.png';
+      if((axis.strength||axis.reason.includes('斜向'))&&!job.reviewedDiagonals?.includes(key))throw Error(msg);
+      warnings.push(msg);
+    }
+  }
   if (i === 12) pos = [south()[0], west()[1]];
   if (i === 13) pos = north();
   if (i === 14) pos = pick((x, y) => y, (x, y) => x < 112, 6);
   return pos.map(v => (v + .5) / 3)
 }
-async function states(k, faces, dir, job) {
-  const [base, shade, ice, w, ivory] = [
+async function states(k, faces, dir, job, warnings) {
+  const [base, shade0, ice0, w, ivory] = [
     ['#7167ac', '#d6daff', '#98b8fa', 3.6, '#fffdf9'],
     ['#212056', '#bed3ff', '#5186de', 4.3, '#fffefd'],
     ['#746684', '#f0dcc6', '#9aabc8', 4, '#fff4de'],
     ['#131331', '#b3d8ff', '#449cf5', 5.8, '#fffdfa'],
     ['#191e4d', '#b1c9fa', '#4d8bff', 5.1, '#fffaf6'],
-    ['#4a487a', '#d5dcf8', '#84a4cf', 5, '#fff8ee']
+    ['#4a487a', '#d5dcf8', '#84a4cf', 5, '#fff8ee'],
+    ['#554464', '#f2c7b0', '#7cb0ba', 3.8, '#fffaf2'],
+    ['#372839', '#edbd84', '#338a8c', 4.8, '#fff9ef'],
+    ['#282327', '#cb9944', '#507c88', 4.5, '#fff4d7'],
+    ['#362548', '#ff9268', '#298e99', 4.6, '#fff9ea'],
+    ['#432c40', '#eac881', '#459985', 5.2, '#fff8e8'],
+    ['#1c122d', '#80ffb7', '#fc59b9', 5.6, '#f5ffff'],
+    ['#53312c', '#f7c18d', '#cb685e', 4.5, '#fff8dd'],
+    ['#221f35', '#fbd154', '#5d85de', 5.9, '#f8fcff'],
+    ['#51494d', '#d9c6a8', '#89b4ae', 3.8, '#fffaf1'],
+    ['#253451', '#e8d589', '#53b8ad', 4.1, '#f5fffe']
   ][k];
   const ink = job.ink || base,
     gold = job.gold || '#ffce6d',
     rose = job.accent || (k === 3 ? '#ff8192' : '#ffafbf'),
     wine = job.ink || ink;
+  const shade=job.gold||shade0, ice=job.accent||ice0;
+  const blush=job.accent?'#'+job.accent.slice(1).match(/../g).map(v=>Math.round(199+parseInt(v,16)*.22).toString(16).padStart(2,'0')).join(''):'#ffdce9';
   const p = (d, f = ivory, b = w, c = ink) => '<path d="' + d + '" fill="' + f + '" stroke="' + c +
     '" stroke-width="' + b + '"/>';
   const line = (d, b = w, c = ink) => p(d, 'none', b, c);
@@ -140,8 +196,8 @@ async function states(k, faces, dir, job) {
   const head = (i, x, y, s) => embed(faces[i], x - s / 2, y - s / 2, s);
   const states = Array(15);
   states[0] = [null, null];
-  const bubble = k === 5 || k === 3 ? dot(0, 0, 20, k === 3 ? gold : '#ffe2e6', w) : p(
-    'M-15 -15C-6 -26 11 -25 19 -13C28 1 19 20 3 21Q-9 22 -16 14L-25 15L-20 5Q-24 -5 -15 -15Z', '#ffdce9',
+  const bubble = k === 5 || k === 3 || k === 13 ? dot(0, 0, 20, k === 3 || k === 13 ? gold : blush, w) : p(
+    'M-15 -15C-6 -26 11 -25 19 -13C28 1 19 20 3 21Q-9 22 -16 14L-25 15L-20 5Q-24 -5 -15 -15Z', blush,
     w);
   const q = bubble + line('M-8 -6C-7 -16 9 -15 8 -6Q8 -2 2 1Q0 2 0 4', k === 3 ? 6 : 5) + dot(0, 12, 3,
   ink);
@@ -150,6 +206,8 @@ async function states(k, faces, dir, job) {
   const busyCircle = line('M-50 0A50 50 0 0 0 0 50M50 0A50 50 0 0 0 0 -50', w + 3.2, ink) + line(
     'M-50 0A50 50 0 0 0 0 50M50 0A50 50 0 0 0 0 -50', 3.5, shade);
   const token = (x, y, s) => {
+    if (job.motif === 'wave') return at(x,y,line('M-11 -3Q-6 -9 0 -3T11 -3M-11 4Q-6 -2 0 4T11 4',6,ink)+line('M-11 -3Q-6 -9 0 -3T11 -3M-11 4Q-6 -2 0 4T11 4',3,gold),0,s);
+    if (job.motif === 'ring') return at(x,y,dot(0,0,10,gold,2.5)+dot(0,0,5,ice,2),0,s);
     if (job.motif === 'flower') return flower(x, y, s);
     if (job.motif === 'heart') return at(x, y, p('M0 11L-10 0C-17 -10 -4 -17 0 -8C5 -17 17 -10 10 0Z',
       rose, 2.7), 0, s);
@@ -165,7 +223,7 @@ async function states(k, faces, dir, job) {
     [64, 64], t => at(64, 64, busyCircle, t * 180 / Math.PI) + head(2, 64, 64, 88) + at(64, 64, busyStars,
       t * 180 / Math.PI), 6
   ];
-  const ring = k === 1 ? p('M-31 0L0 -31 31 0 0 31Z', 'none', 8) + p('M-31 0L0 -31 31 0 0 31Z', 'none', 4,
+  const ring = (k === 1 || k === 7 || k === 10) ? p('M-31 0L0 -31 31 0 0 31Z', 'none', 8) + p('M-31 0L0 -31 31 0 0 31Z', 'none', 4,
     shade) : dot(0, 0, 30, 'none', w + 4) + dot(0, 0, 30, 'none', 4, shade);
   const cross = 'M0 -44V-12M0 12V44M-44 0H-12M12 0H44';
   states[4] = [
@@ -189,7 +247,7 @@ async function states(k, faces, dir, job) {
     const b = raw(path.join(dir, src + '.png')),
       idx = +i;
     const img = await scale(b, 384).png().toBuffer();
-    const pt = await targets(img, idx);
+    const pt = await targets(img, idx, job, warnings);
     const body = embed(img.toString('base64'), 0, 0, 128);
     if (idx === 1) states[idx] = [pt, t => body + at(102, 100 + 3 * Math.sin(t), q, 8 * Math.sin(t), .92),
       8];
@@ -228,7 +286,7 @@ async function draw(s, k, t) {
       }
     }).png().toBuffer();
   }
-  if (k === 4) {
+  if (k === 4 || k === 10) {
     const src = await sharp(buf).ensureAlpha().raw().toBuffer();
     const data = Buffer.alloc(384 * 384 * 4);
     for (let y = 0; y < 384; y++)
@@ -247,6 +305,7 @@ async function draw(s, k, t) {
   return sharp(buf).png().toBuffer();
 }
 async function build(k, job, input, dir, cache) {
+  const printFrames = {};
   const name = names[k],
     sub = path.join(dir, '光标');
   for (const d of [sub, dir + '/透明图片', cache]) fs.mkdirSync(d, {
@@ -256,7 +315,9 @@ async function build(k, job, input, dir, cache) {
   const faces = Array.from({
     length: 6
   }, (_, i) => img64(path.join(cache, 'F' + i + '.png')));
-  const defs = await states(k, faces, cache, job);
+  const warnings=[];
+  const defs = await states(k, faces, cache, job, warnings);
+  for(const msg of warnings)console.warn(msg);
   const pointer = await scale(master, 384).png().toBuffer();
   defs[0] = [await targets(pointer, 0), () => pointer];
   for (let i = 0; i < 15; i++) {
@@ -269,10 +330,16 @@ async function build(k, job, input, dir, cache) {
   let layers = [],
     debug = [],
     data = [];
-  let art = rect(0, 0, 1320, 1030, '#eff2f9', 0) + txt(42, 50, 'WINDOWS    /    CURSOR STUDIO', 16,
-    '#526b98', 700, 'start') + txt(40, 109, job.heading + ' · ' + name.slice(3), Math.min(43, Math.floor(
-    760 / (Array.from(job.title).length + 10))), '#192d51', 700, 'start') + txt(1276, 104,
-    '15 款光标    /    4 组动效    /    4 档尺寸', 21, '#526b98', 600, 'end');
+  const mix=(a,b,f)=>'#'+a.slice(1).match(/../g).map((x,i)=>Math.round(parseInt(x,16)*(1-f)+parseInt(b.slice(1+i*2,3+i*2),16)*f).toString(16).padStart(2,'0')).join('');
+  const theme={motif:job.motif||'star',accent:job.accent||await require('./promo.cjs').accentFrom(master),ink:job.ink,gold:job.gold,
+    portrait:(await scale(path.join(cache,'F0.png'),192).png().toBuffer()).toString('base64')};
+  theme.ink=theme.ink||mix(theme.accent,'#121216',.74);
+  theme.gold=theme.gold||mix(theme.accent,'#ffffff',.4);
+  const dark=mix(theme.ink,'#111111',.25), mid=mix(theme.accent,dark,.60), tint=mix('#ffffff',theme.accent,.12);
+  let art = rect(0, 0, 1320, 1030, mix('#ffffff',theme.accent,.06), 0) + txt(42, 50, 'WINDOWS    /    CURSOR STUDIO', 16,
+    mid, 700, 'start') + txt(40, 109, job.heading + ' · ' + name.slice(3), Math.min(43, Math.floor(
+    760 / (Array.from(job.title).length + 10))), dark, 700, 'start') + txt(1276, 104,
+    '15 款光标    /    4 组动效    /    4 档尺寸', 21, mid, 600, 'end');
   for (const [i, [pt, fn, rate]] of defs.entries()) {
     const file = pads(i) + '-' + labels[i] + '-' + keys[i],
       count = rate ? 12 : 1;
@@ -303,17 +370,18 @@ async function build(k, job, input, dir, cache) {
           }
         }
         frames.push(await cur(b, hots));
+        if (rate && [0, 4, 8].includes(j)) (printFrames[i] ??= {})[j] = b;
         preview.push((await scale(b, 96).png().toBuffer()).toString('base64'));
       }
     }
     const l = 42 + i % 5 * 250,
       y = 145 + Math.floor(i / 5) * 258;
-    art += rect(l, y, 236, 244, '#fff') + txt(l + 22, y + 29, pads(i), 15, '#6380a8') + txt(l + 118, y +
-      223, labels[i], 21);
-    if (rate) art += rect(l + 79, y + 5, 78, 23, '#e8edfc', 10) + txt(l + 118, y + 22, '动态', 14, '#435697');
+    art += rect(l, y, 236, 244, '#fff') + txt(l + 22, y + 29, pads(i), 15, mid) + txt(l + 118, y +
+      223, labels[i], 21, dark);
+    if (rate) art += rect(l + 79, y + 5, 78, 23, tint, 10) + txt(l + 118, y + 22, '动态', 14, mid);
     layers.push({
       input: await sharp(card).resize(164, 164, {
-        kernel: k === 4 ? 'nearest' : 'lanczos3'
+        kernel: (k === 4 || k === 10) ? 'nearest' : 'lanczos3'
       }).png().toBuffer(),
       left: l + 36,
       top: y + 30
@@ -334,7 +402,7 @@ async function build(k, job, input, dir, cache) {
         rate: rate || 0,
         frames: preview,
         poster: (await sharp(card).resize(176, 176, {
-          kernel: k === 4 ? 'nearest' : 'lanczos3'
+          kernel: (k === 4 || k === 10) ? 'nearest' : 'lanczos3'
         }).png().toBuffer()).toString('base64')
       });
     } {
@@ -353,17 +421,14 @@ async function build(k, job, input, dir, cache) {
       });
     }
   }
-  art += rect(42, 920, 1236, 94, '#252e47');
+  art += rect(42, 920, 1236, 94, dark);
   await sheet(1320, 1030, art, layers, dir + '/套装预览.png');
   await sheet(1920, 1152, rect(0, 0, 1920, 1152, '#ddd'), debug, cache + '/marker.png');
   fs.writeFileSync(path.join(cache, 'data.json'), JSON.stringify({
-    name,
+    theme, name,
     data
   }));
-  return {
-    name,
-    data
-  };
+  return { printFrames, theme, name, data, warnings };
 }
 module.exports = {
   build

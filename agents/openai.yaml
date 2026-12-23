@@ -1,4 +1,4 @@
 interface:
-  display_name: "yt · 角色光标工坊"
-  short_description: "用角色参考图和六种画风制作全套 Windows 光标、试用页和安装还原包"
-  default_prompt: "用 $yt-cursor-skin 根据角色、皮肤和参考图，按选定画风生成可试用、可安装还原的完整 Windows 光标套装。"
+  display_name: "yt-cursor-skin（角色光标工坊）"
+  short_description: "从参考图设计专属箭头与角色，制作可试用的 Windows 光标套装"
+  default_prompt: "用 $yt-cursor-skin 按我上传的参考图制作一套 Windows 鼠标指针，箭头也要有这套造型的材质、边饰和图案。先看普通箭头的辨识度，再完成整套。"

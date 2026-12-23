@@ -217,5 +217,3 @@ internal static class CursorSetup {
     }
 #endif
 }
-
-
