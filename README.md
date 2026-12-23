@@ -6,6 +6,18 @@
 
 连箭头也会跟着角色变。胡桃「宿雪桃红」的红披肩和金色镜框，变成了箭头上的红金镶边。换成一只小熊猫，就可以把尾巴的环纹画到箭杆上。
 
+## Mac 试用与导出
+
+[下载 Apple 芯片 Mac 版](https://github.com/yuntu2026/yt-cursor-skin/releases/download/mac-v1.0.0/yt-cursor-skin-mac-arm64.zip) · [校验清单](https://github.com/yuntu2026/yt-cursor-skin/releases/download/mac-v1.0.0/SHA256SUMS-MAC.txt)
+
+macOS 13 起。解压打开 YT-Cursor.app，导入透明 PNG，点击左侧图像校准热点，移到右侧试用。也可以打开离线工坊，在浏览器中制作 15 枚指针，下载试用 HTML，回到 Mac 应用导入并切换。热点调整仅对当前选中项有效，切换前请先导出。
+
+导出仅将当前第一帧写为单枚静态箭头 .cape，系统级应用依赖第三方 [Mousecape](https://github.com/alexzielenski/Mousecape)。尚未验证各系统版本的应用和恢复。工坊不改系统设置，Windows 的 CUR、ANI 和安装程序仅供 Windows 使用。
+
+本机临时签名，未经 Apple 公证，系统可能限制打开。遵循设备安全策略。已安装 Xcode 命令行工具的 Apple 芯片 Mac 可在源码根目录运行 `bash macos/build.sh` 构建至新的 `build/mac` 目录。
+
+## Windows 和 Skill
+
 **[下载 Skill 压缩包](https://github.com/yuntu2026/yt-cursor-skin/releases/latest/download/yt-cursor-skin.zip)** · [在豆包工作中试用](#在豆包工作中试用) · [看小红书宣传图](#可选的小红书宣传图) · [版本说明](https://github.com/yuntu2026/yt-cursor-skin/releases/latest)
 
 > **个人学习和非商业使用免费，商业使用须事先取得书面授权。** 详见[云途非商业源码许可 1.1](LICENSE.txt)。
