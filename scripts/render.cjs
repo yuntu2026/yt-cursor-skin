@@ -159,12 +159,6 @@ async function targets(img, i, job={}, warnings=[]) {
 }
 async function states(k, faces, dir, job, warnings) {
   const [base, shade0, ice0, w, ivory] = [
-    ['#7167ac', '#d6daff', '#98b8fa', 3.6, '#fffdf9'],
-    ['#212056', '#bed3ff', '#5186de', 4.3, '#fffefd'],
-    ['#746684', '#f0dcc6', '#9aabc8', 4, '#fff4de'],
-    ['#131331', '#b3d8ff', '#449cf5', 5.8, '#fffdfa'],
-    ['#191e4d', '#b1c9fa', '#4d8bff', 5.1, '#fffaf6'],
-    ['#4a487a', '#d5dcf8', '#84a4cf', 5, '#fff8ee'],
     ['#554464', '#f2c7b0', '#7cb0ba', 3.8, '#fffaf2'],
     ['#372839', '#edbd84', '#338a8c', 4.8, '#fff9ef'],
     ['#282327', '#cb9944', '#507c88', 4.5, '#fff4d7'],
@@ -174,11 +168,17 @@ async function states(k, faces, dir, job, warnings) {
     ['#53312c', '#f7c18d', '#cb685e', 4.5, '#fff8dd'],
     ['#221f35', '#fbd154', '#5d85de', 5.9, '#f8fcff'],
     ['#51494d', '#d9c6a8', '#89b4ae', 3.8, '#fffaf1'],
-    ['#253451', '#e8d589', '#53b8ad', 4.1, '#f5fffe']
+    ['#253451', '#e8d589', '#53b8ad', 4.1, '#f5fffe'],
+    ['#7167ac', '#d6daff', '#98b8fa', 3.6, '#fffdf9'],
+    ['#212056', '#bed3ff', '#5186de', 4.3, '#fffefd'],
+    ['#746684', '#f0dcc6', '#9aabc8', 4, '#fff4de'],
+    ['#131331', '#b3d8ff', '#449cf5', 5.8, '#fffdfa'],
+    ['#191e4d', '#b1c9fa', '#4d8bff', 5.1, '#fffaf6'],
+    ['#4a487a', '#d5dcf8', '#84a4cf', 5, '#fff8ee']
   ][k];
   const ink = job.ink || base,
     gold = job.gold || '#ffce6d',
-    rose = job.accent || (k === 3 ? '#ff8192' : '#ffafbf'),
+    rose = job.accent || (k === 13 ? '#ff8192' : '#ffafbf'),
     wine = job.ink || ink;
   const shade=job.gold||shade0, ice=job.accent||ice0;
   const blush=job.accent?'#'+job.accent.slice(1).match(/../g).map(v=>Math.round(199+parseInt(v,16)*.22).toString(16).padStart(2,'0')).join(''):'#ffdce9';
@@ -191,15 +191,15 @@ async function states(k, faces, dir, job, warnings) {
     length: 5
   }, (_, j) => at(0, 0, p('M0 1Q-11 -5 -6 -12Q-2 -16 0 -12Q4 -16 7 -11Q10 -5 0 1', rose, w * .47,
     wine), 72 * j)).join('') + dot(0, 0, 4.5, gold, 1.5, wine), r, s);
-  const star = (x, y, s) => at(x, y, p(k === 5 ? 'M0 -11L9 0 0 11 -9 0Z' :
+  const star = (x, y, s) => at(x, y, p(k === 15 ? 'M0 -11L9 0 0 11 -9 0Z' :
     'M0 -12Q1 -2 10 0Q1 2 0 12Q-1 2 -10 0Q-1 -2 0 -12', gold, 2.4), 0, s);
   const head = (i, x, y, s) => embed(faces[i], x - s / 2, y - s / 2, s);
   const states = Array(15);
   states[0] = [null, null];
-  const bubble = k === 5 || k === 3 || k === 13 ? dot(0, 0, 20, k === 3 || k === 13 ? gold : blush, w) : p(
+  const bubble = k === 15 || k === 13 || k === 7 ? dot(0, 0, 20, k === 13 || k === 7 ? gold : blush, w) : p(
     'M-15 -15C-6 -26 11 -25 19 -13C28 1 19 20 3 21Q-9 22 -16 14L-25 15L-20 5Q-24 -5 -15 -15Z', blush,
     w);
-  const q = bubble + line('M-8 -6C-7 -16 9 -15 8 -6Q8 -2 2 1Q0 2 0 4', k === 3 ? 6 : 5) + dot(0, 12, 3,
+  const q = bubble + line('M-8 -6C-7 -16 9 -15 8 -6Q8 -2 2 1Q0 2 0 4', k === 13 ? 6 : 5) + dot(0, 12, 3,
   ink);
   const mail = p('M-22 -15H22V15H-22Z', ivory, w) + line('M-21 14L-5 -2M21 14L5 -2', 2.6, ice) + p(
     'M-21 -14L0 3 21 -14Z', shade, 2.6) + flower(0, 3, .55);
@@ -223,7 +223,7 @@ async function states(k, faces, dir, job, warnings) {
     [64, 64], t => at(64, 64, busyCircle, t * 180 / Math.PI) + head(2, 64, 64, 88) + at(64, 64, busyStars,
       t * 180 / Math.PI), 6
   ];
-  const ring = (k === 1 || k === 7 || k === 10) ? p('M-31 0L0 -31 31 0 0 31Z', 'none', 8) + p('M-31 0L0 -31 31 0 0 31Z', 'none', 4,
+  const ring = (k === 11 || k === 1 || k === 4) ? p('M-31 0L0 -31 31 0 0 31Z', 'none', 8) + p('M-31 0L0 -31 31 0 0 31Z', 'none', 4,
     shade) : dot(0, 0, 30, 'none', w + 4) + dot(0, 0, 30, 'none', 4, shade);
   const cross = 'M0 -44V-12M0 12V44M-44 0H-12M12 0H44';
   states[4] = [
@@ -269,7 +269,7 @@ const sheet = (w, h, s, layers, dest) => sharp(Buffer.from('<svg xmlns="http://w
 async function draw(s, k, t) {
   if (Buffer.isBuffer(s)) return s;
   const buf = svg(s, 384);
-  if (k === 2) {
+  if (k === 12) {
     const data = await sharp(buf).ensureAlpha().raw().toBuffer();
     for (let j = 0; j < data.length; j += 4) {
       let x = (j / 4) % 384,
@@ -286,7 +286,7 @@ async function draw(s, k, t) {
       }
     }).png().toBuffer();
   }
-  if (k === 4 || k === 10) {
+  if (k === 14 || k === 4) {
     const src = await sharp(buf).ensureAlpha().raw().toBuffer();
     const data = Buffer.alloc(384 * 384 * 4);
     for (let y = 0; y < 384; y++)
@@ -381,7 +381,7 @@ async function build(k, job, input, dir, cache) {
     if (rate) art += rect(l + 79, y + 5, 78, 23, tint, 10) + txt(l + 118, y + 22, '动态', 14, mid);
     layers.push({
       input: await sharp(card).resize(164, 164, {
-        kernel: (k === 4 || k === 10) ? 'nearest' : 'lanczos3'
+        kernel: (k === 14 || k === 4) ? 'nearest' : 'lanczos3'
       }).png().toBuffer(),
       left: l + 36,
       top: y + 30
@@ -402,7 +402,7 @@ async function build(k, job, input, dir, cache) {
         rate: rate || 0,
         frames: preview,
         poster: (await sharp(card).resize(176, 176, {
-          kernel: (k === 4 || k === 10) ? 'nearest' : 'lanczos3'
+          kernel: (k === 14 || k === 4) ? 'nearest' : 'lanczos3'
         }).png().toBuffer()).toString('base64')
       });
     } {

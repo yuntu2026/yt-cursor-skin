@@ -40,9 +40,9 @@ function prompts(k) {
   const styled=common+'\n'+design;
   return {
     master: styled + '\n' + styles.styles[k] + '\n' + styles.master,
-    F: job.title + '\n' + job.identity + '\n' + (k>=6 ? styles.styles[k] : styles.styles[k].split('。')[0]+'。') + '仅画角色，按每格动作改变表情。\n' + styles.poses.replace('{{prop}}', () => job.prop),
-    A: styled + '\n' + (k>=6 ? styles.styles[k]+'\n' : '') + styles.common + '\n' + styles.A,
-    B: styled + '\n' + (k>=6 ? styles.styles[k]+'\n' : '') + styles.common + '\n' + styles.B
+    F: job.title + '\n' + job.identity + '\n' + (k<10 ? styles.styles[k] : styles.styles[k].split('。')[0]+'。') + '仅画角色，按每格动作改变表情。\n' + styles.poses.replace('{{prop}}', () => job.prop),
+    A: styled + '\n' + (k<10 ? styles.styles[k]+'\n' : '') + styles.common + '\n' + styles.A,
+    B: styled + '\n' + (k<10 ? styles.styles[k]+'\n' : '') + styles.common + '\n' + styles.B
   };
 }
 

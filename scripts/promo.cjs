@@ -32,7 +32,7 @@ async function gallery(set,job,dir,output,k){
  const accent=job.accent||await accentFrom(art[0]), ink=mix(job.ink||mix(accent,'#14142c',.69),'#181728',.33), deep=mix(accent,ink,.48),
  tint=mix(paper,accent,.14),soft=mix(paper,accent,.30),gold=job.gold||mix(accent,'#ffffff',.48);
  const style=set.name.replace(/^\d+[- ]*/,'');
- const kernel=(k===4||k===10)?'nearest':'lanczos3';
+ const kernel=(k===14||k===4)?'nearest':'lanczos3';
  let s,images;
  function start(n,tag){
   images=[];

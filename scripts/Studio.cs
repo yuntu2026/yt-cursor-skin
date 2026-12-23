@@ -145,8 +145,8 @@ class Studio {
      string look=((System.Collections.IList)st["styles"])[k].ToString();
      string styled=common+design+"\n";
      Write(Join(input,"master.txt"),styled+((System.Collections.IList)st["styles"])[k]+"\n"+st["master"]);
-     Write(Join(input,"F.txt"),title+"\n"+job["identity"]+"\n"+(id>=7?look:look.Split('。')[0]+"。")+"仅画角色，按每格动作改变表情。\n"+st["poses"].ToString().Replace("{{prop}}",job["prop"].ToString()));
-     foreach(string t in new[]{"A","B"})Write(Join(input,t+".txt"),styled+(id>=7?look+"\n":"")+st["common"]+"\n"+st[t]);
+     Write(Join(input,"F.txt"),title+"\n"+job["identity"]+"\n"+(id<=10?look:look.Split('。')[0]+"。")+"仅画角色，按每格动作改变表情。\n"+st["poses"].ToString().Replace("{{prop}}",job["prop"].ToString()));
+     foreach(string t in new[]{"A","B"})Write(Join(input,t+".txt"),styled+(id<=10?look+"\n":"")+st["common"]+"\n"+st[t]);
      Console.WriteLine("PLAN "+input);continue;
     }
     string qa=Join(run,"qa",num),dest=Join(run,name,label);
