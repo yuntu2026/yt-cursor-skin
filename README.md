@@ -1,10 +1,30 @@
-# 角色光标工坊 · yt-cursor-skin
+# YT 角色光标工坊
 
-![胡桃「宿雪桃红」扶着鼠标箭头探出头来](docs/images/cover.png)
+![胡桃扶着带有红金镶边的箭头](docs/images/cover.png)
 
-**把喜欢的角色、自家宠物或原创形象，做成一套 Windows 鼠标指针。** 给 AI 助手几张参考图，从 [16 种画风](#选画风)里挑一种，就能先在网页里试用，再决定要不要换到桌面上。
+给 Codex 一张角色或宠物照片，做出 **11 枚静态光标和 4 枚动态光标**。先在网页里试着点中红点，再决定要不要换掉 Windows 的鼠标指针。
 
-连箭头也会跟着角色变。胡桃「宿雪桃红」的红披肩和金色镜框，变成了箭头上的红金镶边。换成一只小熊猫，就可以把尾巴的环纹画到箭杆上。
+| 想做什么 | 从这里开始 |
+| --- | --- |
+| 用自己的照片做一套 | [让 Codex 帮我安装](#在-codex-中使用) · [下载 Skill ZIP](https://github.com/yuntu2026/yt-cursor-skin/releases/latest/download/yt-cursor-skin.zip) · [豆包工作](#在豆包工作中试用) |
+| 在 Mac 上试用或导出 | [下载 Apple 芯片版](https://github.com/yuntu2026/yt-cursor-skin/releases/download/mac-v1.0.0/yt-cursor-skin-mac-arm64.zip) · [查看导出范围](#mac-preview) |
+| 先看看效果 | [16 种画风对照](#选画风) · [试用与还原](#cursor-preview) |
+
+个人学习和非商业使用免费，商业使用须事先取得书面授权。[查看许可](LICENSE.txt) · [版本与校验文件](https://github.com/yuntu2026/yt-cursor-skin/releases/latest)
+
+**第一次制作**　先选一张轮廓清楚的照片，让助手做普通箭头。看清箭尖后再生成整套。制作需要能读图、生图和保存文件的助手，生图可能消耗你的模型额度。
+
+每枚光标都带有 32、48、64、96 像素四档尺寸。看下面的箭头，红金镶边取自角色的披肩和镜框。换成自己的宠物，也可以让尾巴上的环纹沿着箭杆延伸。
+
+![帮助选择、后台运行、忙碌和精确选择的四种动态效果](docs/images/motion.gif)
+
+## Windows 成品怎么用
+
+拿到成品套装后，解压并双击 `光标试用.html`。用箭尖点红点，再切到「忙碌」看动画。完整 Windows 包中的 `一键安装.exe` 和 `一键还原.exe` 用来切换与恢复系统方案。安装程序未签名，请先阅读[安装说明](#cursor-preview)。
+
+[正式版本记录](https://github.com/yuntu2026/yt-cursor-skin/releases/latest) · [小红书宣传图](#可选的小红书宣传图)
+
+<a id="mac-preview"></a>
 
 ## Mac 试用与导出
 
@@ -14,17 +34,26 @@ macOS 13 起。解压打开 YT-Cursor.app，导入透明 PNG，点击左侧图�
 
 导出仅将当前第一帧写为单枚静态箭头 .cape，系统级应用依赖第三方 [Mousecape](https://github.com/alexzielenski/Mousecape)。尚未验证各系统版本的应用和恢复。工坊不改系统设置，Windows 的 CUR、ANI 和安装程序仅供 Windows 使用。
 
-本机临时签名，未经 Apple 公证，系统可能限制打开。遵循设备安全策略。已安装 Xcode 命令行工具的 Apple 芯片 Mac 可在源码根目录运行 `bash macos/build.sh` 构建至新的 `build/mac` 目录。
+本机临时签名，未经 Apple 公证，系统可能限制打开。遵循设备安全策略。
 
-## Windows 和 Skill
+<details>
+<summary>开发者选读 · 从源码构建 Mac 应用</summary>
 
-**[下载 Skill 压缩包](https://github.com/yuntu2026/yt-cursor-skin/releases/latest/download/yt-cursor-skin.zip)** · [在豆包工作中试用](#在豆包工作中试用) · [看小红书宣传图](#可选的小红书宣传图) · [版本说明](https://github.com/yuntu2026/yt-cursor-skin/releases/latest)
+已安装 Xcode 命令行工具的 Apple 芯片 Mac 可在源码根目录运行 `bash macos/build.sh` 构建至新的 `build/mac` 目录。
 
-> **个人学习和非商业使用免费，商业使用须事先取得书面授权。** 详见[云途非商业源码许可 1.1](LICENSE.txt)。
+</details>
 
-每套有 **11 枚静态指针和 4 枚动态指针**，每枚都有 32、48、64、96 像素四档。下面是胡桃的四种动效。后台运行时，信封在箭头旁轻轻晃动。忙碌时，胡桃抱着小幽灵，花朵绕着她转。
+## 在 Codex 中使用
 
-![胡桃的帮助选择、后台运行、忙碌和精确选择四种动态光标](docs/images/motion.gif)
+在 Codex 里发下面这句话，安装后重新打开 Codex。
+
+> 帮我从 https://github.com/yuntu2026/yt-cursor-skin 的正式发布页下载制作技能 yt-cursor-skin.zip，核对同版校验清单，安装到我的全局技能目录。检查 SKILL.md 能否正常读取，如果已经装过，先告诉我版本和本地改动。
+
+也可以自己解压，把包含 `SKILL.md` 的整层 `yt-cursor-skin` 文件夹放进 Windows 的 `%USERPROFILE%\.codex\skills\`。新开对话，附上参考图，试试下面这句话。
+
+> $yt-cursor-skin 用附件里的小熊猫做一套「林间邮差」鼠标指针，选 05 十字绣布贴风。把尾巴上的环纹做成箭杆的绣边。
+
+下载包只含技能说明、模板和源码。页面里的角色仅供演示，制作时请带上自己的参考图。
 
 ## 在豆包工作中试用
 
@@ -35,14 +64,6 @@ macOS 13 起。解压打开 YT-Cursor.app，导入透明 PNG，点击左侧图�
 > 请用 yt-cursor-skin，按附件给《原神》胡桃做一套「宿雪桃红」Windows 光标，选 12 日系赛璐璐。箭头也要有红披肩和金色镜框的特点。先给我试用页和光标文件，暂时不安装。
 
 Windows 本地已验证光标导出和宣传图制作。豆包个人版从导入到出图的完整流程仍待实测，入口和执行权限可能随客户端版本变化。只有生图能力的助手可以画图稿，导出光标还需要读写文件和运行制作工具的能力。
-
-## 在 Codex 中使用
-
-解压 ZIP，把整个 `yt-cursor-skin` 文件夹放进 `%USERPROFILE%\.codex\skills\`，重新打开 Codex。附上参考图后，可以这样说。
-
-> $yt-cursor-skin 用附件里的小熊猫做一套「林间邮差」鼠标指针，选 05 十字绣布贴风。把尾巴上的环纹做成箭杆的绣边。
-
-下载包只含技能说明、模板和源码。页面里的角色仅供演示，制作时请带上自己的参考图。
 
 ## 选画风
 
@@ -72,6 +93,8 @@ Windows 本地已验证光标导出和宣传图制作。豆包个人版从导入
 **用过旧版的朋友请留意**，v2.0.0 起编号和上图一致。旧版的「02 日系赛璐璐」现在是「12 日系赛璐璐」。照着旧教程做时，直接写画风名最方便。已有工程请看[旧编号换算](references/production.md#旧工程的编号)。
 
 01–10 的绘画媒介参考了 Midjourney 官方的 [Art of Prompting](https://docs.midjourney.com/hc/en-us/articles/32835253061645-Art-of-Prompting)。中文名、融合方式和光标提示词由本项目设计，使用时无需 Midjourney 账号。
+
+<a id="cursor-preview"></a>
 
 ## 试用、安装和还原光标
 
@@ -111,3 +134,9 @@ Windows 本地已验证光标导出和宣传图制作。豆包个人版从导入
 分享时请保留署名、项目链接和许可全文。发布修改版请注明改动和日期。出售 Skill、打包进付费课程或会员资源、收费部署等商业用途，须事先取得书面授权。
 
 [云途非商业源码许可 1.1](LICENSE.txt) 仅适用于云途有权许可的内容。示例中的胡桃与神里绫华为《原神》角色，角色版权归米哈游所有。本许可不授予这些角色或其他第三方素材的使用权。使用前请备份重要数据，留意许可第六条的担保和责任限制。
+
+---
+
+<p align="center"><strong>想要学AI的跟我们来</strong></p>
+
+<p align="center"><a href="https://www.yuntuagi.cn/learning"><picture><source media="(max-width: 740px)" srcset="https://raw.githubusercontent.com/YuntuTech/.github/main/profile/links/study-small.png"><img src="https://raw.githubusercontent.com/YuntuTech/.github/main/profile/links/study.png" width="24%" alt="免费AI学习"></picture></a> <a href="https://www.yuntuagi.cn/software/skills"><picture><source media="(max-width: 740px)" srcset="https://raw.githubusercontent.com/YuntuTech/.github/main/profile/links/download-small.png"><img src="https://raw.githubusercontent.com/YuntuTech/.github/main/profile/links/download.png" width="24%" alt="开源项目下载"></picture></a> <a href="https://www.yuntuagi.cn/enterprise?tab=services"><picture><source media="(max-width: 740px)" srcset="https://raw.githubusercontent.com/YuntuTech/.github/main/profile/links/services-small.png"><img src="https://raw.githubusercontent.com/YuntuTech/.github/main/profile/links/services.png" width="24%" alt="企业服务"></picture></a> <a href="https://www.yuntuagi.cn/community"><picture><source media="(max-width: 740px)" srcset="https://raw.githubusercontent.com/YuntuTech/.github/main/profile/links/join-small.png"><img src="https://raw.githubusercontent.com/YuntuTech/.github/main/profile/links/join.png" width="24%" alt="加入云途"></picture></a></p>
