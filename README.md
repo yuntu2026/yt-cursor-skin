@@ -45,6 +45,8 @@ macOS 13 起。解压打开 YT-Cursor.app，导入透明 PNG，点击左侧图�
 
 ## 在 Codex 中使用
 
+从 v2.1.0 起，正式版 Skill ZIP 自带更新检查。旧用户先备份并换装一次新版，保留自己的作品目录。支持执行命令的助手每次使用前可用 Python 3.9+ 检查 GitHub 正式版，校验下载后备份并更新。无需额外安装云途工具，不发送照片或作品。离线、缺少 Python 或本地文件有改动时沿用现有版本。可在安装目录创建 `.no-update` 关闭检查。备份在 skills 同级的 `.yt-backups` 下。此功能仅更新 Skill。
+
 在 Codex 里发下面这句话，安装后重新打开 Codex。
 
 > 帮我从 https://github.com/yuntu2026/yt-cursor-skin 的正式发布页下载制作技能 yt-cursor-skin.zip，核对同版校验清单，安装到我的全局技能目录。检查 SKILL.md 能否正常读取，如果已经装过，先告诉我版本和本地改动。
@@ -126,6 +128,26 @@ Windows 本地已验证光标导出和宣传图制作。豆包个人版从导入
 - **Windows 10 / 11 完整版**需要助手能执行本地命令，系统有 .NET Framework 编译器和 Edge 或 Chrome。无需另外安装 Node.js 或 Python。
 - **离线浏览器版**适合本地命令受限的情况。打开助手交付的导出页下载 ZIP，或用 `assets/studio.html` 载入四张图稿。浏览器版需在 Windows 鼠标属性里手动应用。
 - **已有 Node.js 环境**可用 `scripts/kit.cjs`。依赖、图稿规格和校验步骤见[制作与验收](references/production.md)。
+
+## 常见问题
+
+<details>
+<summary>以前装过，怎么接上自动更新？</summary>
+
+先备份原来的 Skill 文件夹。下载最新版制作 Skill ZIP，完整解压后替换同名目录，再开一个会话。只下载成品或试用程序不会安装更新器。
+</details>
+
+<details>
+<summary>每次使用都要重新下载吗？</summary>
+
+不用。助手先查询正式版版本号，有新版才下载并核对 SHA-256。更新器只用 Python 标准库。没有命令执行权限时可以手动下载新版。
+</details>
+
+<details>
+<summary>我改过文件，更新时会丢吗？</summary>
+
+如果发现安装文件变化或多出文件，自动替换会停止。请另存自己的改动。需要还原时，退出使用中的工具，把备份目录中的旧版恢复到原来的安装位置。
+</details>
 
 ## 使用与分享
 
