@@ -1,6 +1,6 @@
 # YT 角色光标工坊
 
-![胡桃扶着带有红金镶边的箭头](docs/images/cover.png)
+![胡桃扶着带有红金镶边的箭头](docs/images/cover.q90.webp)
 
 给 Codex 一张角色或宠物照片，做出 **11 枚静态光标和 4 枚动态光标**。先在网页里试着点中红点，再决定要不要换掉 Windows 的鼠标指针。
 
@@ -74,7 +74,7 @@ Windows 本地已验证光标导出和宣传图制作。豆包个人版从导入
 
 同一个神里绫华「花时来信」，换一种画法，箭头的质感也会变。喜欢纸张的层次可以选 **02 剪纸浮雕风**，想要通透的金边可以选 **10 压花琉璃风**。直接发画风名或编号就行，多选会分别做成独立套装。
 
-[![神里绫华「花时来信」16 种画风对照图，按行从左到右依次为 01 至 16](docs/images/styles.png)](docs/images/styles.png)
+[![神里绫华「花时来信」16 种画风对照图，按行从左到右依次为 01 至 16](docs/images/styles.q90.webp)](docs/images/styles.png)
 
 | 编号 | 画风 | 箭头和功能符号怎么画 |
 | --- | --- | --- |
@@ -105,7 +105,7 @@ Windows 本地已验证光标导出和宣传图制作。豆包个人版从导入
 
 解压做好的光标套装，打开 `光标试用.html`。选一枚指针，把鼠标移进试用区，试着点中红点。下图选了 96 像素的手写指针，点击位置就在钢笔尖。试用页只在当前网页生效。
 
-![胡桃主题离线试用页，包含 15 枚光标、尺寸选择和点击测试区](docs/images/tryout.png)
+![胡桃主题离线试用页，包含 15 枚光标、尺寸选择和点击测试区](docs/images/tryout.q90.webp)
 
 - **安装**时，在 Windows 完整版的画风文件夹里双击 `一键安装.exe`，只改当前用户的 15 项光标设置。
 - **还原**时，双击 `一键还原.exe`。即使连续换过几套，也会恢复到首次安装前的设置。备份只记录路径，请保留原有自定义光标文件。
@@ -120,7 +120,7 @@ Windows 本地已验证光标导出和宣传图制作。豆包个人版从导入
 
 | 主题封面 | 15 枚指针图鉴 | 4 组动效分解 |
 | :---: | :---: | :---: |
-| [![胡桃扶着红金镶边箭头的主题封面](docs/images/promo-cover.png)](docs/images/promo-cover.png) | [![胡桃全套指针，星标标出四枚动态指针](docs/images/promo-catalog.png)](docs/images/promo-catalog.png) | [![四组动态指针，每组截取三个实际动画帧](docs/images/promo-motion.png)](docs/images/promo-motion.png) |
+| [![胡桃扶着红金镶边箭头的主题封面](docs/images/promo-cover.q90.webp)](docs/images/promo-cover.png) | [![胡桃全套指针，星标标出四枚动态指针](docs/images/promo-catalog.q90.webp)](docs/images/promo-catalog.png) | [![四组动态指针，每组截取三个实际动画帧](docs/images/promo-motion.q90.webp)](docs/images/promo-motion.png) |
 
 保留了制作工程，也可以稍后[补做宣传图](references/production.md#小红书宣传图)。在原来的任务里说一句就行。
 
@@ -168,4 +168,4 @@ Windows 本地已验证光标导出和宣传图制作。豆包个人版从导入
 
 想学 AI，欢迎来社群一起做项目。想聊工具开发或企业培训，可以加微信 `TQwendao`（云途本人）。
 
-<p align="center"><a href="https://www.yuntuagi.cn/learning"><picture><source media="(max-width: 740px)" srcset="https://raw.githubusercontent.com/YuntuTech/.github/main/profile/links/study-small.png"><img src="https://raw.githubusercontent.com/YuntuTech/.github/main/profile/links/study.png" width="24%" alt="免费AI学习"></picture></a> <a href="https://www.yuntuagi.cn/software/skills"><picture><source media="(max-width: 740px)" srcset="https://raw.githubusercontent.com/YuntuTech/.github/main/profile/links/download-small.png"><img src="https://raw.githubusercontent.com/YuntuTech/.github/main/profile/links/download.png" width="24%" alt="开源项目下载"></picture></a> <a href="https://www.yuntuagi.cn/enterprise?tab=services"><picture><source media="(max-width: 740px)" srcset="https://raw.githubusercontent.com/YuntuTech/.github/main/profile/links/services-small.png"><img src="https://raw.githubusercontent.com/YuntuTech/.github/main/profile/links/services.png" width="24%" alt="企业服务"></picture></a> <a href="https://www.yuntuagi.cn/community"><picture><source media="(max-width: 740px)" srcset="https://raw.githubusercontent.com/YuntuTech/.github/main/profile/links/join-small.png"><img src="https://raw.githubusercontent.com/YuntuTech/.github/main/profile/links/join.png" width="24%" alt="加入云途"></picture></a></p>
+<p align="center"><a href="https://www.yuntuagi.cn/learning"><picture><source media="(max-width: 740px)" srcset="https://raw.githubusercontent.com/YuntuTech/.github/main/profile/links/study-small.q90.webp"><img src="https://raw.githubusercontent.com/YuntuTech/.github/main/profile/links/study.q90.webp" width="24%" alt="免费AI学习"></picture></a> <a href="https://www.yuntuagi.cn/software/skills"><picture><source media="(max-width: 740px)" srcset="https://raw.githubusercontent.com/YuntuTech/.github/main/profile/links/download-small.q90.webp"><img src="https://raw.githubusercontent.com/YuntuTech/.github/main/profile/links/download.q90.webp" width="24%" alt="开源项目下载"></picture></a> <a href="https://www.yuntuagi.cn/enterprise?tab=services"><picture><source media="(max-width: 740px)" srcset="https://raw.githubusercontent.com/YuntuTech/.github/main/profile/links/services-small.q90.webp"><img src="https://raw.githubusercontent.com/YuntuTech/.github/main/profile/links/services.q90.webp" width="24%" alt="企业服务"></picture></a> <a href="https://www.yuntuagi.cn/community"><picture><source media="(max-width: 740px)" srcset="https://raw.githubusercontent.com/YuntuTech/.github/main/profile/links/join-small.q90.webp"><img src="https://raw.githubusercontent.com/YuntuTech/.github/main/profile/links/join.q90.webp" width="24%" alt="加入云途"></picture></a></p>
