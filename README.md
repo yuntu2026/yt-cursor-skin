@@ -6,9 +6,12 @@
 
 | 想做什么 | 从这里开始 |
 | --- | --- |
+| 直接用视频里的 Windows 光标 | [胡桃 · 宿雪桃红 ZIP](https://github.com/yuntu2026/yt-cursor-skin/releases/download/v2.1.0/yt-cursor-skin-hutao-win.zip) · [神里绫华 · 花时来信 ZIP](https://github.com/yuntu2026/yt-cursor-skin/releases/download/v2.1.0/yt-cursor-skin-ayaka-win.zip) |
 | 用自己的照片做一套 | [让 Codex 帮我安装](#在-codex-中使用) · [下载 Skill ZIP](https://github.com/yuntu2026/yt-cursor-skin/releases/latest/download/yt-cursor-skin.zip) · [豆包工作](#在豆包工作中试用) |
 | 在 Mac 上试用或导出 | [下载 Apple 芯片版](https://github.com/yuntu2026/yt-cursor-skin/releases/download/mac-v1.0.0/yt-cursor-skin-mac-arm64.zip) · [查看导出范围](#mac-preview) |
 | 先看看效果 | [16 种画风对照](#选画风) · [试用与还原](#cursor-preview) |
+
+两套都是日系赛璐璐风格的非官方同人作品，仅供个人免费试用。完整解压后打开 `光标试用.html`，无需安装 Skill。Windows 10 / 11 用户可用包内的未签名程序安装或还原。[成品包校验值](https://github.com/yuntu2026/yt-cursor-skin/releases/download/v2.1.0/yt-cursor-skin-examples-SHA256SUMS.txt)
 
 当前源码按 MIT 协议开放。历史发行包按随包许可使用。[查看许可](LICENSE.txt) · [版本与校验文件](https://github.com/yuntu2026/yt-cursor-skin/releases/latest)
 
