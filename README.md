@@ -4,6 +4,8 @@
 
 给 Codex 一张角色或宠物照片，做出 **11 枚静态光标和 4 枚动态光标**。先在网页里试着点中红点，再决定要不要换掉 Windows 的鼠标指针。
 
+## [📖 查看文字版教程 ↗](https://www.yuntuagi.cn/learning/tools/yt-cursor-skin)
+
 | 想做什么 | 从这里开始 |
 | --- | --- |
 | 直接用视频里的 Windows 光标 | [胡桃 · 宿雪桃红 ZIP](https://github.com/yuntu2026/yt-cursor-skin/releases/download/v2.1.0/yt-cursor-skin-hutao-win.zip) · [神里绫华 · 花时来信 ZIP](https://github.com/yuntu2026/yt-cursor-skin/releases/download/v2.1.0/yt-cursor-skin-ayaka-win.zip) |
